@@ -4,7 +4,7 @@ Checklist ejecutable para el carril **Backend** de **RutaStock** (`openspec/chan
 
 - **Stack**: `NestJS` + `TypeScript` (strict) + `Prisma` + `PostgreSQL 16` + `Jest` / `Supertest` + `Swagger/OpenAPI 3`
 - **Índice maestro**: [tasks.md](./tasks.md) · **Carril paralelo**: [tasks-frontend.md](./tasks-frontend.md)
-- **Progreso**: `29 / 33` tareas obligatorias completadas (`0 / 1` opcional Nivel 3)
+- **Progreso**: `29 / 33` tareas obligatorias completadas (`1 / 1` opcional Nivel 3)
 
 > [!NOTE]
 > **Armonización obligatoria DTO ↔ SQLite (`idempotencyKey` ↔ `client_operation_id`)**:
@@ -97,7 +97,7 @@ Checklist ejecutable para el carril **Backend** de **RutaStock** (`openspec/chan
 > [!WARNING]
 > **Bloqueada hasta completar el 100 % de las tareas obligatorias**: Esta fase es estrictamente opcional y solo puede iniciarse tras verificar `RF01`–`RF12` y `P01`–`P10` en APK real contra el Backend HTTPS.
 
-- [ ] **16.1** **[Opcional — Backend]** Implementar con TDD `GET /api/sync/changes?since=<ISO-8601>` en `backend/src/sync/` retornando entidades del repartidor con `updatedAt > since` y `serverTime` UTC. **Verificar**: `backend/test/sync-changes.e2e-spec.ts` pasa en verde.
+- [x] **16.1** **[Opcional — Backend]** Implementar con TDD `GET /api/sync/changes?since=<ISO-8601>` en `backend/src/sync/` retornando entidades del repartidor con `updatedAt > since` y `serverTime` UTC. **Verificar**: `backend/test/sync-changes.e2e-spec.ts` pasa en verde.
 
 ---
 

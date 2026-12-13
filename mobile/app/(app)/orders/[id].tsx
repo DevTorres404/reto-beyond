@@ -23,7 +23,20 @@ export default function OrderDetailRoute() {
       if (!container) {
         throw new Error('Application container is not ready');
       }
+      if (container.isOfflineWriteQueueEnabled) {
+        return container.confirmDeliveryUseCase.executeSubmission(userId, input);
+      }
       return container.confirmDeliveryUseCase.execute(userId, input);
+    },
+    [container]
+  );
+
+  const listPendingOperations = useCallback(
+    async (userId: string) => {
+      if (!container) {
+        return [];
+      }
+      return container.listPendingOperationsUseCase.execute(userId);
     },
     [container]
   );
@@ -40,6 +53,10 @@ export default function OrderDetailRoute() {
       connectivityState={connectivity.state}
       loadOrderDetail={loadOrderDetail}
       confirmDelivery={confirmDelivery}
+      listPendingOperations={
+        container?.isOfflineWriteQueueEnabled ? listPendingOperations : undefined
+      }
+      enableOfflineWriteQueue={container?.isOfflineWriteQueueEnabled ?? false}
     />
   );
 }

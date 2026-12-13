@@ -22,6 +22,12 @@ import {
 } from '../sync/ConnectivityAndSyncManager';
 import { FullSyncService, type FullSyncResult } from '../sync/FullSyncService';
 import { HealthProbe } from '../sync/HealthProbe';
+import { PendingOperationFlushService } from '../sync/PendingOperationFlushService';
+import {
+  NoopPendingOperationQueue,
+  type PendingOperationQueue
+} from '../sync/PendingOperationQueue';
+import { SqlitePendingOperationQueue } from '../sync/SqlitePendingOperationQueue';
 import { BootstrapSessionUseCase } from './auth/BootstrapSessionUseCase';
 import {
   LoginAndBootstrapUseCase,
@@ -36,6 +42,7 @@ import { SearchProductsUseCase } from './products/SearchProductsUseCase';
 import { GetCurrentRouteUseCase } from './routes/GetCurrentRouteUseCase';
 import { GetStoreDetailUseCase } from './stores/GetStoreDetailUseCase';
 import { SearchStoresUseCase } from './stores/SearchStoresUseCase';
+import { ListPendingOperationsUseCase } from './sync/ListPendingOperationsUseCase';
 import { ManualSyncUseCase } from './sync/ManualSyncUseCase';
 
 export interface ActiveSession {
@@ -59,7 +66,10 @@ export interface AppContainer {
   orderRepository: OrderRepository;
   routeRepository: RouteRepository;
   deliveryRepository: DeliveryRepository;
+  pendingOperationQueue: PendingOperationQueue;
+  pendingOperationFlushService: PendingOperationFlushService;
   fullSyncService: FullSyncService;
+  isOfflineWriteQueueEnabled: boolean;
   loginAndBootstrapUseCase: LoginAndBootstrapUseCase;
   bootstrapSessionUseCase: BootstrapSessionUseCase;
   logoutUseCase: LogoutUseCase;
@@ -71,6 +81,7 @@ export interface AppContainer {
   getOrderDetailUseCase: GetOrderDetailUseCase;
   confirmDeliveryUseCase: ConfirmDeliveryUseCase;
   searchProductsUseCase: SearchProductsUseCase;
+  listPendingOperationsUseCase: ListPendingOperationsUseCase;
   manualSyncUseCase: ManualSyncUseCase;
 }
 
@@ -120,9 +131,15 @@ export function createAppContainer(
     onSessionInvalidated: (reason: string) => void;
     onLoggedOut: () => void;
     onSyncCompleted: (syncedAt: string) => void;
+  },
+  options?: {
+    enableOfflineWriteQueue?: boolean;
   }
 ): AppContainer {
   const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:3000';
+  const isOfflineWriteQueueEnabled =
+    options?.enableOfflineWriteQueue ??
+    process.env.EXPO_PUBLIC_ENABLE_OFFLINE_WRITE_QUEUE === 'true';
   const defaultTimeoutMs = parsePositiveInt(
     process.env.EXPO_PUBLIC_HTTP_TIMEOUT_MS,
     DEFAULT_API_TIMEOUT_MS
@@ -147,6 +164,7 @@ export function createAppContainer(
   const healthProbe = new HealthProbe(httpClient, healthTimeoutMs);
 
   let fullSyncServiceRef: FullSyncService | null = null;
+  let pendingOperationFlushServiceRef: PendingOperationFlushService | null = null;
 
   const connectivityManager = new ConnectivityAndSyncManager({
     healthProbe,
@@ -157,6 +175,9 @@ export function createAppContainer(
         return;
       }
       try {
+        if (pendingOperationFlushServiceRef) {
+          await pendingOperationFlushServiceRef.flush(activeUserId);
+        }
         const result = await fullSyncServiceRef.runFullSync(activeUserId);
         callbacks.onSyncCompleted(result.syncedAt);
       } catch (error) {
@@ -173,6 +194,18 @@ export function createAppContainer(
     }
   });
 
+  const pendingOperationQueue: PendingOperationQueue = isOfflineWriteQueueEnabled
+    ? new SqlitePendingOperationQueue({ db })
+    : new NoopPendingOperationQueue();
+
+  const pendingOperationFlushService = new PendingOperationFlushService({
+    db,
+    httpClient,
+    queue: pendingOperationQueue,
+    connectivityManager
+  });
+  pendingOperationFlushServiceRef = pendingOperationFlushService;
+
   const authRepository = new AuthRepository(db, httpClient);
   const storeRepository = new StoreRepository(db);
   const productRepository = new ProductRepository(db);
@@ -181,7 +214,8 @@ export function createAppContainer(
   const deliveryRepository = new DeliveryRepository({
     db,
     httpClient,
-    connectivityManager
+    connectivityManager,
+    pendingQueue: pendingOperationQueue
   });
 
   const fullSyncService = new FullSyncService({
@@ -247,8 +281,13 @@ export function createAppContainer(
     productRepository
   });
 
+  const listPendingOperationsUseCase = new ListPendingOperationsUseCase({
+    pendingOperationQueue
+  });
+
   const manualSyncUseCase = new ManualSyncUseCase({
     fullSyncService,
+    pendingOperationFlushService,
     onSyncCompleted: callbacks.onSyncCompleted
   });
 
@@ -266,7 +305,10 @@ export function createAppContainer(
     orderRepository,
     routeRepository,
     deliveryRepository,
+    pendingOperationQueue,
+    pendingOperationFlushService,
     fullSyncService,
+    isOfflineWriteQueueEnabled,
     loginAndBootstrapUseCase,
     bootstrapSessionUseCase,
     logoutUseCase,
@@ -278,6 +320,7 @@ export function createAppContainer(
     getOrderDetailUseCase,
     confirmDeliveryUseCase,
     searchProductsUseCase,
+    listPendingOperationsUseCase,
     manualSyncUseCase
   };
 }

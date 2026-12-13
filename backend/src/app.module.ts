@@ -12,6 +12,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProductsModule } from './products/products.module';
 import { RoutesModule } from './routes/routes.module';
 import { StoresModule } from './stores/stores.module';
+import { SyncModule } from './sync/sync.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -29,6 +30,7 @@ import { UsersModule } from './users/users.module';
     OrdersModule,
     RoutesModule,
     DeliveriesModule,
+    SyncModule,
   ],
   providers: [
     {

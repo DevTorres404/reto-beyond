@@ -5,7 +5,7 @@ Checklist ejecutable para el carril **Frontend Móvil** de **RutaStock** (`opens
 - **Stack**: `React Native` + `Expo` + `TypeScript` (strict) + `Expo Router` + `SQLite` (`expo-sqlite`) + `Expo SecureStore` + `NetInfo` + `jest-expo`
 - **Referencia visual UI (9 pantallas)**: carpeta [`mockup/`](../../../mockup/) (`mockup/app.html`, `mockup/styles.css`, `mockup/app.js`, `mockup/index.html`) como guía visual y de interacción para las 9 pantallas de la Fase 13.
 - **Índice maestro**: [tasks.md](./tasks.md) · **Carril paralelo**: [tasks-backend.md](./tasks-backend.md)
-- **Progreso**: `33 / 38` tareas obligatorias completadas (`0 / 3` opcionales Nivel 3)
+- **Progreso**: `33 / 38` tareas obligatorias completadas (`3 / 3` opcionales Nivel 3)
 
 > [!NOTE]
 > **Armonización obligatoria DTO ↔ SQLite (`idempotencyKey` ↔ `client_operation_id`)**:
@@ -102,9 +102,9 @@ Checklist ejecutable para el carril **Frontend Móvil** de **RutaStock** (`opens
 > [!WARNING]
 > **Bloqueada hasta completar el 100 % de las tareas obligatorias**: Estas tareas son estrictamente opcionales y solo pueden iniciarse tras verificar `RF01`–`RF12` y `P01`–`P10` en APK real. Permanecen aisladas bajo `EXPO_PUBLIC_ENABLE_OFFLINE_WRITE_QUEUE` (`false` por defecto).
 
-- [ ] **16.2** **[Opcional — Frontend]** Implementar con TDD `mobile/src/sync/SqlitePendingOperationQueue.ts` sobre `pending_operations`: con `ENABLE_OFFLINE_WRITE_QUEUE=true`, guarda entregas offline con `client_operation_id` UUID v4 (mapeado **1:1** a `idempotencyKey`), estado `PENDIENTE` y `orders.sync_origin = 'LOCAL_PENDING'` sin presentarlas como confirmadas. **Verificar**: test confirma persistencia `PENDIENTE` tras reinicio (`RNF08`).
-- [ ] **16.3** **[Opcional — Frontend]** Implementar vaciado FIFO al reconectar enviando `POST /api/deliveries` con `idempotencyKey = client_operation_id`, marcando `SINCRONIZADA` tras HTTP `200/201` o `CONFLICTO` visible ante HTTP `409` sin sobrescritura silenciosa. **Verificar**: tests de replay y conflicto `409` pasan en verde.
-- [ ] **16.4** **[Opcional — Frontend]** Añadir etiquetas diferenciadas `PENDIENTE (no confirmada)` vs `SINCRONIZADA` y bandeja de cola/conflictos en `Pedidos`, `Detalle de pedido` y `Sincronización`. **Verificar**: validación visual en APK distingue ambos estados.
+- [x] **16.2** **[Opcional — Frontend]** Implementar con TDD `mobile/src/sync/SqlitePendingOperationQueue.ts` sobre `pending_operations`: con `ENABLE_OFFLINE_WRITE_QUEUE=true`, guarda entregas offline con `client_operation_id` UUID v4 (mapeado **1:1** a `idempotencyKey`), estado `PENDIENTE` y `orders.sync_origin = 'LOCAL_PENDING'` sin presentarlas como confirmadas. **Verificar**: test confirma persistencia `PENDIENTE` tras reinicio (`RNF08`).
+- [x] **16.3** **[Opcional — Frontend]** Implementar vaciado FIFO al reconectar enviando `POST /api/deliveries` con `idempotencyKey = client_operation_id`, marcando `SINCRONIZADA` tras HTTP `200/201` o `CONFLICTO` visible ante HTTP `409` sin sobrescritura silenciosa. **Verificar**: tests de replay y conflicto `409` pasan en verde.
+- [x] **16.4** **[Opcional — Frontend]** Añadir etiquetas diferenciadas `PENDIENTE (no confirmada)` vs `SINCRONIZADA` y bandeja de cola/conflictos en `Pedidos`, `Detalle de pedido` y `Sincronización`. **Verificar**: validación visual en APK distingue ambos estados.
 
 ---
 

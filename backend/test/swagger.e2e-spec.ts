@@ -33,7 +33,7 @@ describe('Swagger OpenAPI documentation (e2e)', () => {
     await app.close();
   });
 
-  it('GET /api/docs-json returns valid OpenAPI 3 document with all 12 endpoints', async () => {
+  it('GET /api/docs-json returns valid OpenAPI 3 document with all 12 core endpoints and /api/sync/changes', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/docs-json')
       .expect(200);
@@ -62,10 +62,11 @@ describe('Swagger OpenAPI documentation (e2e)', () => {
       { path: '/api/orders/{id}', method: 'get' },
       { path: '/api/routes/current', method: 'get' },
       { path: '/api/deliveries', method: 'post' },
+      { path: '/api/sync/changes', method: 'get' },
     ];
 
     const paths = response.body.paths as Record<string, Record<string, unknown>>;
-    expect(Object.keys(paths).length).toBeGreaterThanOrEqual(12);
+    expect(Object.keys(paths).length).toBeGreaterThanOrEqual(13);
 
     for (const { path, method } of expectedEndpoints) {
       expect(paths[path]).toBeDefined();

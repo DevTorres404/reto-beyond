@@ -4,7 +4,7 @@ import { SyncScreen } from '../../src/features/sync/SyncScreen';
 import { useApp } from '../../src/use-cases/AppProvider';
 
 export default function SyncRoute() {
-  const { session, connectivity, syncNow, logout } = useApp();
+  const { session, container, connectivity, syncNow, logout } = useApp();
   const router = useRouter();
 
   const handleManualSync = useCallback(async () => {
@@ -15,6 +15,16 @@ export default function SyncRoute() {
     await logout();
     router.replace('/(auth)/login' as never);
   }, [logout, router]);
+
+  const listPendingOperations = useCallback(
+    async (userId: string) => {
+      if (!container) {
+        return [];
+      }
+      return container.listPendingOperationsUseCase.execute(userId);
+    },
+    [container]
+  );
 
   if (!session) {
     return null;
@@ -27,6 +37,9 @@ export default function SyncRoute() {
       lastSyncAt={session.lastSyncAt}
       onManualSync={handleManualSync}
       onLogout={handleLogout}
+      listPendingOperations={
+        container?.isOfflineWriteQueueEnabled ? listPendingOperations : undefined
+      }
     />
   );
 }

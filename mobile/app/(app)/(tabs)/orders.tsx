@@ -18,6 +18,16 @@ export default function OrdersTabRoute() {
     [container]
   );
 
+  const listPendingOperations = useCallback(
+    async (userId: string) => {
+      if (!container) {
+        return [];
+      }
+      return container.listPendingOperationsUseCase.execute(userId);
+    },
+    [container]
+  );
+
   const handleSelectOrder = useCallback(
     (orderId: string) => {
       router.push(`/(app)/orders/${orderId}` as never);
@@ -33,6 +43,9 @@ export default function OrdersTabRoute() {
     <OrdersScreen
       userId={session.userId}
       listOrders={listOrders}
+      listPendingOperations={
+        container?.isOfflineWriteQueueEnabled ? listPendingOperations : undefined
+      }
       onSelectOrder={handleSelectOrder}
     />
   );

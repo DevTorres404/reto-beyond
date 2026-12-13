@@ -8,7 +8,12 @@ import {
   View
 } from 'react-native';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
+import {
+  resolveOrderSyncVisualState,
+  SyncStatusBadge
+} from '../../components/SyncStatusBadge';
 import { colors, radii, spacing, typography } from '../../components/theme';
+import type { DeliverySubmissionResult } from '../../repositories/DeliveryRepository';
 import type {
   CreateDeliveryInput,
   DeliveryConfirmedResponseDto,
@@ -16,6 +21,7 @@ import type {
   OrderStatus
 } from '../../repositories/types';
 import type { ConnectivityState } from '../../sync/ConnectivityAndSyncManager';
+import type { PendingOperation } from '../../sync/PendingOperationQueue';
 import { DeliveryConfirmationModal } from './DeliveryConfirmationModal';
 
 const ORDER_STATUS_COLORS: Record<OrderStatus, { bg: string; text: string }> = {
@@ -33,7 +39,9 @@ export interface OrderDetailScreenProps {
   confirmDelivery: (
     userId: string,
     input: CreateDeliveryInput
-  ) => Promise<DeliveryConfirmedResponseDto>;
+  ) => Promise<DeliveryConfirmedResponseDto | DeliverySubmissionResult>;
+  listPendingOperations?: (userId: string) => Promise<PendingOperation[]>;
+  enableOfflineWriteQueue?: boolean;
 }
 
 export function OrderDetailScreen({
@@ -41,28 +49,36 @@ export function OrderDetailScreen({
   orderId,
   connectivityState,
   loadOrderDetail,
-  confirmDelivery
+  confirmDelivery,
+  listPendingOperations,
+  enableOfflineWriteQueue = false
 }: OrderDetailScreenProps) {
   const [detail, setDetail] = useState<OrderDetail | null>(null);
+  const [orderOps, setOrderOps] = useState<PendingOperation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-  const isDeliveryBlocked =
+  const isOfflineOrUnavailable =
     connectivityState === 'OFFLINE' || connectivityState === 'BACKEND_UNAVAILABLE';
+  const isDeliveryBlocked = isOfflineOrUnavailable && !enableOfflineWriteQueue;
 
   const fetchDetail = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const result = await loadOrderDetail(userId, orderId);
+      const [result, ops] = await Promise.all([
+        loadOrderDetail(userId, orderId),
+        listPendingOperations ? listPendingOperations(userId) : Promise.resolve([])
+      ]);
       setDetail(result);
+      setOrderOps(ops.filter((op) => op.entityId === orderId));
     } catch {
       setErrorMessage('No se pudo cargar el detalle del pedido desde SQLite.');
     } finally {
       setIsLoading(false);
     }
-  }, [loadOrderDetail, orderId, userId]);
+  }, [listPendingOperations, loadOrderDetail, orderId, userId]);
 
   useEffect(() => {
     void fetchDetail();
@@ -116,6 +132,8 @@ export function OrderDetailScreen({
 
   const badgeStyle = ORDER_STATUS_COLORS[detail.status];
   const isPending = detail.status === 'PENDIENTE';
+  const showSyncBadge = Boolean(listPendingOperations) || detail.syncOrigin === 'LOCAL_PENDING';
+  const conflictOp = orderOps.find((op) => op.status === 'CONFLICTO') ?? null;
 
   return (
     <View style={styles.root}>
@@ -132,6 +150,20 @@ export function OrderDetailScreen({
               </Text>
             </View>
           </View>
+          {showSyncBadge ? (
+            <SyncStatusBadge
+              testID="order-detail-sync-badge"
+              state={resolveOrderSyncVisualState(detail.syncOrigin, orderOps)}
+            />
+          ) : null}
+          {conflictOp ? (
+            <View testID="order-detail-conflict-box" style={styles.conflictBox}>
+              <Text style={styles.conflictTitle}>CONFLICTO en cola de sincronización</Text>
+              <Text style={styles.conflictDescription}>
+                {conflictOp.lastError ?? 'El servidor rechazó la operación pendiente (HTTP 409).'}
+              </Text>
+            </View>
+          ) : null}
           <Text style={styles.meta}>Fecha programada: {detail.scheduledDate}</Text>
           <Text style={styles.total}>Total: ${detail.totalAmount.toFixed(2)}</Text>
           {detail.notes ? <Text style={styles.notes}>Notas: {detail.notes}</Text> : null}
@@ -349,5 +381,21 @@ const styles = StyleSheet.create({
   confirmButtonText: {
     ...typography.h3,
     color: colors.white
+  },
+  conflictBox: {
+    backgroundColor: colors.dangerSoft,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    gap: 2
+  },
+  conflictTitle: {
+    ...typography.h3,
+    color: colors.danger
+  },
+  conflictDescription: {
+    ...typography.caption,
+    color: colors.graphite
   }
 });

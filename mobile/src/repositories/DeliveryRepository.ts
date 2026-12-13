@@ -9,13 +9,19 @@ import type { ConnectivityAndSyncManager } from '../sync/ConnectivityAndSyncMana
 import { validateDeliveryConfirmedResponse } from '../sync/PayloadValidators';
 import {
   NoopPendingOperationQueue,
+  type PendingOperation,
   type PendingOperationQueue
 } from '../sync/PendingOperationQueue';
+import { SqlitePendingOperationQueue } from '../sync/SqlitePendingOperationQueue';
 import type {
   CreateDeliveryInput,
   CreateDeliveryRequestDto,
   DeliveryConfirmedResponseDto
 } from './types';
+
+export type DeliverySubmissionResult =
+  | { mode: 'SERVER_CONFIRMED'; confirmed: DeliveryConfirmedResponseDto }
+  | { mode: 'QUEUED_OFFLINE'; operation: PendingOperation };
 
 export function generateUuidV4(): string {
   const cryptoApi = (globalThis as { crypto?: { randomUUID?: () => string; getRandomValues?: (arr: Uint8Array) => Uint8Array } }).crypto;
@@ -51,15 +57,17 @@ export interface DeliveryRepositoryOptions {
   httpClient: HttpClient;
   connectivityManager: Pick<ConnectivityAndSyncManager, 'getState' | 'markBackendUnavailable'>;
   pendingQueue?: PendingOperationQueue;
+  enableOfflineWriteQueue?: boolean;
   uuidGenerator?: () => string;
   now?: () => string;
 }
 
 /**
- * Confirms deliveries strictly against the authoritative backend (RF11, P06).
+ * Confirms deliveries strictly against the authoritative backend (RF11, P06),
+ * or enqueues them locally as PENDIENTE (never server-confirmed) when optional
+ * Level 3 offline write queue is explicitly enabled (16.2).
  * Generates a UUID v4 idempotencyKey mapped 1:1 to SQLite deliveries.idempotency_key
- * (and pending_operations.client_operation_id) and mutates local SQLite ONLY after
- * receiving a valid HTTP 200/201 confirmation.
+ * and pending_operations.client_operation_id.
  */
 export class DeliveryRepository {
   private readonly db: DatabaseClient;
@@ -76,13 +84,96 @@ export class DeliveryRepository {
     this.db = options.db;
     this.httpClient = options.httpClient;
     this.connectivityManager = options.connectivityManager;
-    this.pendingQueue = options.pendingQueue ?? new NoopPendingOperationQueue();
-    this.uuidGenerator = options.uuidGenerator ?? generateUuidV4;
     this.now = options.now ?? (() => new Date().toISOString());
+    this.pendingQueue =
+      options.pendingQueue ??
+      (options.enableOfflineWriteQueue
+        ? new SqlitePendingOperationQueue({ db: options.db, now: this.now })
+        : new NoopPendingOperationQueue());
+    this.uuidGenerator = options.uuidGenerator ?? generateUuidV4;
   }
 
   isOfflineQueueEnabled(): boolean {
     return this.pendingQueue.enabled;
+  }
+
+  private buildRequestDto(input: CreateDeliveryInput): CreateDeliveryRequestDto {
+    const idempotencyKey = input.idempotencyKey ?? this.uuidGenerator();
+    const requestDto: CreateDeliveryRequestDto = {
+      idempotencyKey,
+      orderId: input.orderId,
+      result: input.result,
+      recordedAt: input.recordedAt ?? this.now()
+    };
+
+    if (input.routeStopId) {
+      requestDto.routeStopId = input.routeStopId;
+    }
+    if (input.recipientName) {
+      requestDto.recipientName = input.recipientName;
+    }
+    if (input.notes) {
+      requestDto.notes = input.notes;
+    }
+
+    return requestDto;
+  }
+
+  async submitDelivery(
+    ownerUserId: string,
+    input: CreateDeliveryInput
+  ): Promise<DeliverySubmissionResult> {
+    const requestDto = this.buildRequestDto(input);
+    const currentState = this.connectivityManager.getState();
+
+    if (currentState === 'OFFLINE' || currentState === 'BACKEND_UNAVAILABLE') {
+      if (this.pendingQueue.enabled) {
+        const operation = await this.pendingQueue.enqueue({
+          clientOperationId: requestDto.idempotencyKey,
+          ownerUserId,
+          operationType: 'CREATE_DELIVERY',
+          entityId: requestDto.orderId,
+          payloadJson: JSON.stringify(requestDto)
+        });
+        return { mode: 'QUEUED_OFFLINE', operation };
+      }
+
+      if (currentState === 'OFFLINE') {
+        throw new NetworkOfflineError(
+          'Delivery confirmation requires an active internet connection and server confirmation'
+        );
+      }
+      throw new BackendUnavailableError(
+        'Backend server is unavailable; delivery cannot be confirmed right now'
+      );
+    }
+
+    try {
+      const confirmed = await this.confirmDelivery(ownerUserId, {
+        ...input,
+        idempotencyKey: requestDto.idempotencyKey,
+        recordedAt: requestDto.recordedAt
+      });
+      return { mode: 'SERVER_CONFIRMED', confirmed };
+    } catch (error) {
+      const isTransportFailure =
+        error instanceof NetworkOfflineError ||
+        error instanceof BackendUnavailableError ||
+        error instanceof TimeoutError;
+
+      if (isTransportFailure && this.pendingQueue.enabled) {
+        const operation = await this.pendingQueue.enqueue({
+          clientOperationId: requestDto.idempotencyKey,
+          ownerUserId,
+          operationType: 'CREATE_DELIVERY',
+          entityId: requestDto.orderId,
+          payloadJson: JSON.stringify(requestDto)
+        });
+        return { mode: 'QUEUED_OFFLINE', operation };
+      }
+
+      throw error;
+    }
   }
 
   async confirmDelivery(

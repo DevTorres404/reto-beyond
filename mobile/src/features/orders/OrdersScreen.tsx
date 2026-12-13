@@ -9,8 +9,13 @@ import {
   View
 } from 'react-native';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
+import {
+  resolveOrderSyncVisualState,
+  SyncStatusBadge
+} from '../../components/SyncStatusBadge';
 import { colors, radii, spacing, typography } from '../../components/theme';
 import type { OrderRecord, OrderStatus } from '../../repositories/types';
+import type { PendingOperation } from '../../sync/PendingOperationQueue';
 
 export type OrderStatusFilter = 'TODOS' | OrderStatus;
 
@@ -32,12 +37,19 @@ const ORDER_STATUS_COLORS: Record<OrderStatus, { bg: string; text: string }> = {
 export interface OrdersScreenProps {
   userId: string;
   listOrders: (userId: string, status?: OrderStatus | 'TODOS') => Promise<OrderRecord[]>;
+  listPendingOperations?: (userId: string) => Promise<PendingOperation[]>;
   onSelectOrder: (orderId: string) => void;
 }
 
-export function OrdersScreen({ userId, listOrders, onSelectOrder }: OrdersScreenProps) {
+export function OrdersScreen({
+  userId,
+  listOrders,
+  listPendingOperations,
+  onSelectOrder
+}: OrdersScreenProps) {
   const [selectedFilter, setSelectedFilter] = useState<OrderStatusFilter>('TODOS');
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [pendingOps, setPendingOps] = useState<PendingOperation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -46,23 +58,36 @@ export function OrdersScreen({ userId, listOrders, onSelectOrder }: OrdersScreen
       setIsLoading(true);
       setErrorMessage(null);
       try {
-        const result = await listOrders(userId, filter);
+        const [result, ops] = await Promise.all([
+          listOrders(userId, filter),
+          listPendingOperations ? listPendingOperations(userId) : Promise.resolve([])
+        ]);
         setOrders(result);
+        setPendingOps(ops);
       } catch {
         setErrorMessage('No se pudieron consultar los pedidos locales.');
       } finally {
         setIsLoading(false);
       }
     },
-    [listOrders, userId]
+    [listOrders, listPendingOperations, userId]
   );
 
   useEffect(() => {
     void loadOrders(selectedFilter);
   }, [loadOrders, selectedFilter]);
 
+  const pendingCount = pendingOps.filter(
+    (op) => op.status === 'PENDIENTE' || op.status === 'ENVIANDO' || op.status === 'ERROR'
+  ).length;
+  const conflictCount = pendingOps.filter((op) => op.status === 'CONFLICTO').length;
+  const showSyncBadges = Boolean(listPendingOperations);
+
   const renderOrder = ({ item }: { item: OrderRecord }) => {
     const badgeStyle = ORDER_STATUS_COLORS[item.status];
+    const orderOps = pendingOps.filter((op) => op.entityId === item.id);
+    const shouldShowSyncBadge = showSyncBadges || item.syncOrigin === 'LOCAL_PENDING';
+
     return (
       <Pressable
         testID={`order-card-${item.id}`}
@@ -77,6 +102,12 @@ export function OrdersScreen({ userId, listOrders, onSelectOrder }: OrdersScreen
           </View>
         </View>
         <Text style={styles.storeName}>{item.storeName}</Text>
+        {shouldShowSyncBadge ? (
+          <SyncStatusBadge
+            testID={`order-sync-badge-${item.id}`}
+            state={resolveOrderSyncVisualState(item.syncOrigin, orderOps)}
+          />
+        ) : null}
         <View style={styles.metaRow}>
           <Text style={styles.metaText}>Fecha: {item.scheduledDate}</Text>
           <Text style={styles.totalText}>${item.totalAmount.toFixed(2)}</Text>
@@ -135,6 +166,16 @@ export function OrdersScreen({ userId, listOrders, onSelectOrder }: OrdersScreen
           data={orders}
           keyExtractor={(item) => item.id}
           renderItem={renderOrder}
+          ListHeaderComponent={
+            pendingCount > 0 || conflictCount > 0 ? (
+              <View testID="pending-queue-tray" style={styles.queueTray}>
+                <Text style={styles.queueTrayTitle}>Cola de sincronización</Text>
+                <Text style={styles.queueTrayText}>
+                  {pendingCount} pendiente(s) sin confirmar · {conflictCount} conflicto(s)
+                </Text>
+              </View>
+            ) : undefined
+          }
           ListEmptyComponent={
             <EmptyOrErrorState
               title="Sin pedidos"
@@ -253,5 +294,21 @@ const styles = StyleSheet.create({
   totalText: {
     ...typography.h3,
     color: colors.ink
+  },
+  queueTray: {
+    backgroundColor: colors.warningSoft,
+    borderWidth: 1,
+    borderColor: colors.warning,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    gap: 2
+  },
+  queueTrayTitle: {
+    ...typography.h3,
+    color: colors.warning
+  },
+  queueTrayText: {
+    ...typography.caption,
+    color: colors.graphite
   }
 });

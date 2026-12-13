@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -9,9 +9,14 @@ import {
 } from 'react-native';
 import { ConnectivityBanner } from '../../components/ConnectivityBanner';
 import { LastSyncBadge } from '../../components/LastSyncBadge';
+import {
+  resolveOperationVisualState,
+  SyncStatusBadge
+} from '../../components/SyncStatusBadge';
 import { colors, radii, spacing, typography } from '../../components/theme';
 import type { ConnectivitySnapshot } from '../../sync/ConnectivityAndSyncManager';
 import type { FullSyncResult } from '../../sync/FullSyncService';
+import type { PendingOperation } from '../../sync/PendingOperationQueue';
 
 export interface SyncScreenProps {
   userId: string;
@@ -19,6 +24,7 @@ export interface SyncScreenProps {
   lastSyncAt: string | null;
   onManualSync: (userId: string) => Promise<FullSyncResult | null>;
   onLogout: () => Promise<void>;
+  listPendingOperations?: (userId: string) => Promise<PendingOperation[]>;
 }
 
 export function SyncScreen({
@@ -26,14 +32,32 @@ export function SyncScreen({
   connectivity,
   lastSyncAt,
   onManualSync,
-  onLogout
+  onLogout,
+  listPendingOperations
 }: SyncScreenProps) {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [pendingOps, setPendingOps] = useState<PendingOperation[]>([]);
 
   const effectiveLastSyncAt = connectivity.lastSyncAt ?? lastSyncAt;
+
+  const refreshQueue = useCallback(async () => {
+    if (!listPendingOperations) {
+      return;
+    }
+    try {
+      const ops = await listPendingOperations(userId);
+      setPendingOps(ops);
+    } catch {
+      // Non-blocking queue read error
+    }
+  }, [listPendingOperations, userId]);
+
+  useEffect(() => {
+    void refreshQueue();
+  }, [refreshQueue]);
 
   const handleManualSync = async () => {
     setIsSyncing(true);
@@ -53,6 +77,7 @@ export function SyncScreen({
           : 'No se pudo completar la sincronización con el servidor.';
       setSyncError(reason);
     } finally {
+      await refreshQueue();
       setIsSyncing(false);
     }
   };
@@ -151,6 +176,26 @@ export function SyncScreen({
       {syncError ? (
         <View testID="sync-error-message" style={styles.errorBox}>
           <Text style={styles.errorText}>{syncError}</Text>
+        </View>
+      ) : null}
+
+      {pendingOps.length > 0 ? (
+        <View testID="sync-queue-tray" style={styles.card}>
+          <Text style={styles.sectionTitle}>Cola de sincronización</Text>
+          {pendingOps.map((op) => (
+            <View key={op.clientOperationId} style={styles.queueItem}>
+              <View style={styles.queueItemHead}>
+                <Text style={styles.queueEntity}>Pedido: {op.entityId}</Text>
+                <SyncStatusBadge
+                  testID={`queue-op-badge-${op.clientOperationId}`}
+                  state={resolveOperationVisualState(op.status)}
+                />
+              </View>
+              {op.lastError ? (
+                <Text style={styles.queueErrorText}>{op.lastError}</Text>
+              ) : null}
+            </View>
+          ))}
         </View>
       ) : null}
 
@@ -311,5 +356,27 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
     opacity: 0.6
+  },
+  queueItem: {
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    paddingTop: spacing.sm,
+    gap: 4
+  },
+  queueItemHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm
+  },
+  queueEntity: {
+    ...typography.caption,
+    color: colors.ink,
+    fontWeight: '600',
+    flex: 1
+  },
+  queueErrorText: {
+    ...typography.caption,
+    color: colors.danger
   }
 });

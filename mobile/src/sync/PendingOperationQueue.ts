@@ -36,8 +36,12 @@ export interface PendingOperationQueue {
   readonly enabled: boolean;
   enqueue(input: EnqueuePendingOperationInput): Promise<PendingOperation>;
   listPending(ownerUserId: string): Promise<PendingOperation[]>;
+  listAll(ownerUserId: string): Promise<PendingOperation[]>;
+  markSending(clientOperationId: string): Promise<void>;
+  markPending(clientOperationId: string, errorMessage?: string | null): Promise<void>;
   markSynced(clientOperationId: string): Promise<void>;
   markConflict(clientOperationId: string, errorMessage: string): Promise<void>;
+  markError(clientOperationId: string, errorMessage: string): Promise<void>;
 }
 
 /**
@@ -55,11 +59,27 @@ export class NoopPendingOperationQueue implements PendingOperationQueue {
     return [];
   }
 
+  async listAll(_ownerUserId: string): Promise<PendingOperation[]> {
+    return [];
+  }
+
+  async markSending(_clientOperationId: string): Promise<void> {
+    // No-op when offline write queue is disabled.
+  }
+
+  async markPending(_clientOperationId: string, _errorMessage?: string | null): Promise<void> {
+    // No-op when offline write queue is disabled.
+  }
+
   async markSynced(_clientOperationId: string): Promise<void> {
     // No-op when offline write queue is disabled.
   }
 
   async markConflict(_clientOperationId: string, _errorMessage: string): Promise<void> {
+    // No-op when offline write queue is disabled.
+  }
+
+  async markError(_clientOperationId: string, _errorMessage: string): Promise<void> {
     // No-op when offline write queue is disabled.
   }
 }
