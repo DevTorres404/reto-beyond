@@ -1,0 +1,26 @@
+{
+  "cli": {
+    "version": ">= 12.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://rutastock-api.labtorres.me",
+        "EXPO_PUBLIC_HEALTH_TIMEOUT_MS": "5000",
+        "EXPO_PUBLIC_HTTP_TIMEOUT_MS": "10000",
+        "EXPO_PUBLIC_ENABLE_OFFLINE_WRITE_QUEUE": "false"
+      }
+    }
+  }
+}

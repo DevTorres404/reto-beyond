@@ -1,0 +1,188 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMINISTRADOR
+  REPARTIDOR
+}
+
+enum RecordStatus {
+  ACTIVO
+  INACTIVO
+}
+
+enum OrderStatus {
+  PENDIENTE
+  ENTREGADO
+  NO_ENTREGADO
+  INCIDENCIA
+}
+
+enum RouteStatus {
+  PLANIFICADA
+  EN_PROGRESO
+  COMPLETADA
+}
+
+enum VisitStatus {
+  PENDIENTE
+  VISITADA
+  OMITIDA
+}
+
+enum DeliveryResult {
+  ENTREGADO
+  NO_ENTREGADO
+  INCIDENCIA
+}
+
+model User {
+  id             String       @id @default(uuid()) @db.Uuid
+  email          String       @unique
+  passwordHash   String       @map("password_hash")
+  fullName       String       @map("full_name")
+  phone          String?
+  role           Role         @default(REPARTIDOR)
+  status         RecordStatus @default(ACTIVO)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  assignedOrders Order[]      @relation("DriverOrders")
+  routes         Route[]      @relation("DriverRoutes")
+  deliveries     Delivery[]   @relation("DriverDeliveries")
+
+  @@map("users")
+}
+
+model Store {
+  id           String       @id @default(uuid()) @db.Uuid
+  code         String       @unique
+  name         String
+  address      String
+  reference    String?
+  contactName  String       @map("contact_name")
+  contactPhone String       @map("contact_phone")
+  zone         String
+  status       RecordStatus @default(ACTIVO)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  orders       Order[]
+  routeStops   RouteStop[]
+
+  @@index([zone, status])
+  @@map("stores")
+}
+
+model Product {
+  id          String       @id @default(uuid()) @db.Uuid
+  sku         String       @unique
+  name        String
+  description String
+  unit        String
+  unitPrice   Decimal      @map("unit_price") @db.Decimal(10, 2)
+  status      RecordStatus @default(ACTIVO)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+  orderItems  OrderItem[]
+
+  @@index([status])
+  @@map("products")
+}
+
+model Order {
+  id               String      @id @default(uuid()) @db.Uuid
+  orderNumber      String      @unique @map("order_number")
+  storeId          String      @map("store_id") @db.Uuid
+  assignedDriverId String      @map("assigned_driver_id") @db.Uuid
+  scheduledDate    DateTime    @map("scheduled_date") @db.Date
+  status           OrderStatus @default(PENDIENTE)
+  totalAmount      Decimal     @map("total_amount") @db.Decimal(12, 2)
+  notes            String?
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+  store            Store       @relation(fields: [storeId], references: [id])
+  assignedDriver   User        @relation("DriverOrders", fields: [assignedDriverId], references: [id])
+  items            OrderItem[]
+  routeStops       RouteStop[]
+  deliveries       Delivery[]
+
+  @@index([assignedDriverId, status])
+  @@index([storeId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String  @id @default(uuid()) @db.Uuid
+  orderId      String  @map("order_id") @db.Uuid
+  productId    String  @map("product_id") @db.Uuid
+  quantity     Int
+  unitPrice    Decimal @map("unit_price") @db.Decimal(10, 2)
+  lineSubtotal Decimal @map("line_subtotal") @db.Decimal(12, 2)
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product @relation(fields: [productId], references: [id])
+
+  @@unique([orderId, productId])
+  @@map("order_items")
+}
+
+model Route {
+  id        String      @id @default(uuid()) @db.Uuid
+  code      String      @unique
+  name      String
+  driverId  String      @map("driver_id") @db.Uuid
+  routeDate DateTime    @map("route_date") @db.Date
+  status    RouteStatus @default(EN_PROGRESO)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+  driver    User        @relation("DriverRoutes", fields: [driverId], references: [id])
+  stops     RouteStop[]
+
+  @@index([driverId, routeDate, status])
+  @@map("routes")
+}
+
+model RouteStop {
+  id          String      @id @default(uuid()) @db.Uuid
+  routeId     String      @map("route_id") @db.Uuid
+  storeId     String      @map("store_id") @db.Uuid
+  orderId     String?     @map("order_id") @db.Uuid
+  stopOrder   Int         @map("stop_order")
+  visitStatus VisitStatus @default(PENDIENTE) @map("visit_status")
+  visitNotes  String?     @map("visit_notes")
+  visitedAt   DateTime?   @map("visited_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  route       Route       @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  store       Store       @relation(fields: [storeId], references: [id])
+  order       Order?      @relation(fields: [orderId], references: [id])
+  deliveries  Delivery[]
+
+  @@unique([routeId, stopOrder])
+  @@index([routeId, visitStatus])
+  @@map("route_stops")
+}
+
+model Delivery {
+  id             String         @id @default(uuid()) @db.Uuid
+  // Maps 1:1 to client_operation_id in mobile SQLite (deliveries.idempotency_key / pending_operations.client_operation_id)
+  idempotencyKey String         @unique @map("idempotency_key") @db.Uuid
+  orderId        String         @map("order_id") @db.Uuid
+  routeStopId    String?        @map("route_stop_id") @db.Uuid
+  driverId       String         @map("driver_id") @db.Uuid
+  result         DeliveryResult
+  recipientName  String?        @map("recipient_name")
+  notes          String?
+  recordedAt     DateTime       @map("recorded_at")
+  confirmedAt    DateTime       @default(now()) @map("confirmed_at")
+  order          Order          @relation(fields: [orderId], references: [id])
+  routeStop      RouteStop?     @relation(fields: [routeStopId], references: [id])
+  driver         User           @relation("DriverDeliveries", fields: [driverId], references: [id])
+
+  @@index([orderId])
+  @@index([driverId, confirmedAt])
+  @@map("deliveries")
+}

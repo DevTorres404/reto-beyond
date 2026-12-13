@@ -1,0 +1,51 @@
+change: rutastock-offline-first
+project: reto-beyond
+artifact_store: hybrid
+execution_mode: auto
+delivery_strategy: ask-on-risk
+language: es
+created_at: "2026-12-13"
+updated_at: "2026-12-13"
+phases:
+  init:
+    status: completed
+    artifacts:
+      - openspec/config.yaml
+      - .atl/skill-registry.md
+  propose:
+    status: completed
+    artifacts:
+      - openspec/changes/rutastock-offline-first/proposal.md
+      - engram:#1661 (sdd/rutastock-offline-first/proposal)
+  spec:
+    status: completed
+    artifacts:
+      - openspec/changes/rutastock-offline-first/specs/auth-and-session/spec.md
+      - openspec/changes/rutastock-offline-first/specs/catalog-routes-orders/spec.md
+      - openspec/changes/rutastock-offline-first/specs/offline-persistence-and-sync/spec.md
+      - openspec/changes/rutastock-offline-first/specs/deliveries-and-resilience/spec.md
+      - openspec/changes/rutastock-offline-first/specs/android-packaging-and-survival/spec.md
+      - engram:#1662 (sdd/rutastock-offline-first/spec)
+  design:
+    status: completed
+    artifacts:
+      - openspec/changes/rutastock-offline-first/design.md
+      - engram:#1663 (sdd/rutastock-offline-first/design)
+  tasks:
+    status: completed
+    artifacts:
+      - openspec/changes/rutastock-offline-first/tasks.md
+      - openspec/changes/rutastock-offline-first/tasks-backend.md
+      - openspec/changes/rutastock-offline-first/tasks-frontend.md
+      - engram:#1664 (sdd/rutastock-offline-first/tasks)
+      - engram:#1674 (sdd/rutastock-offline-first/tasks-backend)
+      - engram:#1675 (sdd/rutastock-offline-first/tasks-frontend)
+  apply:
+    status: pending
+    artifacts: []
+  verify:
+    status: pending
+    artifacts: []
+  archive:
+    status: pending
+    artifacts: []

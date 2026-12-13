@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "RutaStock",
+    "slug": "rutastock-mobile",
+    "scheme": "rutastock",
+    "version": "0.1.0",
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "apiBaseUrl": "https://rutastock-api.labtorres.me/api",
+      "healthTimeoutMs": 5000,
+      "httpTimeoutMs": 10000,
+      "enableOfflineWriteQueue": false,
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b767384b-9262-44f3-825f-efd6f60c0508"
+      }
+    },
+    "owner": "damian404"
+  }
+}

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>RutaStock — App</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-body">
+  <!-- Inline SVG sprite: every icon in the mockup is local, no icon fonts -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-signal" viewBox="0 0 18 12">
+      <rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/>
+      <rect x="5" y="6" width="3" height="6" rx="1" fill="currentColor"/>
+      <rect x="10" y="3.5" width="3" height="8.5" rx="1" fill="currentColor"/>
+      <rect x="15" y="1" width="3" height="11" rx="1" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-wifi" viewBox="0 0 16 12">
+      <path d="M1.5 4.2a10 10 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M4.1 6.8a6.1 6.1 0 0 1 7.8 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M6.5 9.2a2.6 2.6 0 0 1 3 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="8" cy="11" r="1" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-battery" viewBox="0 0 26 12">
+      <rect x=".75" y=".75" width="22.5" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".4"/>
+      <rect x="2.75" y="2.75" width="16.5" height="6.5" rx="1.5" fill="currentColor"/>
+      <path d="M25 4.5v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
+    </symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24">
+      <path d="M2.5 6.5h10.5v9H2.5z"/>
+      <path d="M13 9.5h3.8l3.2 3.2v2.8H13z"/>
+      <circle cx="6.5" cy="17.5" r="1.9"/>
+      <circle cx="16.5" cy="17.5" r="1.9"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+      <path d="m3.5 7.5 8.5 6 8.5-6"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/>
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
+      <path d="M12 14.5v2"/>
+    </symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24">
+      <path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4 4 0 0 1 .5 8"/>
+      <path d="m4 4 16 16"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="m15 5-7 7 7 7"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14"/>
+      <path d="m13 6 6 6-6 6"/>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path d="M12 21c4-4.5 6-7.6 6-10a6 6 0 1 0-12 0c0 2.4 2 5.5 6 10Z"/>
+      <circle cx="12" cy="10.5" r="2.2"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24">
+      <path d="M7 3.5h3l1.5 4-2 1.4a12.5 12.5 0 0 0 5.6 5.6l1.4-2 4 1.5v3a2.5 2.5 0 0 1-2.5 2.5C10.5 19.5 4.5 13.5 4.5 6A2.5 2.5 0 0 1 7 3.5Z"/>
+    </symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24">
+      <path d="M12 3.5 19.5 21 12 17.2 4.5 21z"/>
+    </symbol>
+    <symbol id="i-box" viewBox="0 0 24 24">
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/>
+      <path d="m4 7.5 8 4.5 8-4.5"/>
+      <path d="M12 12v9"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.5 4.5L19 7.5"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3 2"/>
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24">
+      <path d="M3.5 8h3.2L8.3 5.5h7.4L17.3 8h3.2v11.5H3.5z"/>
+      <circle cx="12" cy="13.5" r="3.4"/>
+    </symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24">
+      <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9"/>
+      <path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9"/>
+      <path d="M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15"/>
+      <path d="M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/>
+      <path d="M4 12h16"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="M3.5 10.5 12 3.5l8.5 7"/>
+      <path d="M5.5 9.5V20a.5.5 0 0 0 .5.5h12a.5.5 0 0 0 .5-.5V9.5"/>
+      <path d="M9.5 20.5v-5h5v5"/>
+    </symbol>
+    <symbol id="i-route" viewBox="0 0 24 24">
+      <path d="M5 4v5.5a3 3 0 0 0 3 3h8a3 3 0 0 1 3 3V20"/>
+      <circle cx="5" cy="4" r="1.6" fill="currentColor" stroke="none"/>
+      <circle cx="19" cy="20" r="1.6" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-order" viewBox="0 0 24 24">
+      <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/>
+      <path d="M9 8.5h6M9 12h6"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3 2"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>
+    </symbol>
+  </svg>
+
+  <div class="app" id="app" data-nav="hidden">
+    <main class="screens" id="screens">
+
+      <!-- SCREEN 01 · LOGIN -->
+      <section class="screen is-active" id="login" aria-labelledby="login-title">
+        <div class="statusbar">
+          <span class="statusbar-time">9:41</span>
+          <span class="statusbar-icons" aria-hidden="true">
+            <svg class="si si-signal"><use href="#i-signal"/></svg>
+            <svg class="si si-wifi"><use href="#i-wifi"/></svg>
+            <svg class="si si-battery"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+
+        <div class="screen-scroll login">
+          <div class="login-brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg class="icon"><use href="#i-truck"/></svg>
+            </span>
+            <h1 class="brand-name" id="login-title">RutaStock</h1>
+            <p class="brand-tagline">Control de rutas y entregas para repartidores en campo.</p>
+          </div>
+
+          <form class="login-form" id="login-form">
+            <div class="field">
+              <label class="field-label" for="email">Correo electrónico</label>
+              <div class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+                <input class="input" id="email" name="email" type="email" autocomplete="username" value="carlos.mendez@rutastock.ec" required>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="password">Contraseña</label>
+              <div class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                <input class="input" id="password" name="password" type="password" autocomplete="current-password" value="rutastock" required>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
+            <button class="link-subtle" type="button">¿Olvidaste tu contraseña?</button>
+          </form>
+
+          <div class="login-foot">
+            <div class="notice">
+              <span class="notice-icon" aria-hidden="true">
+                <svg class="icon icon-sm"><use href="#i-cloud"/></svg>
+              </span>
+              <p>Modo offline disponible. Tu ruta se descarga al iniciar sesión.</p>
+            </div>
+            <p class="app-version">v1.0 · UPSE</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 02 · HOME -->
+      <section class="screen" id="home" aria-labelledby="home-title">
+        <div class="statusbar">
+          <span class="statusbar-time">9:41</span>
+          <span class="statusbar-icons" aria-hidden="true">
+            <svg class="si si-signal"><use href="#i-signal"/></svg>
+            <svg class="si si-wifi"><use href="#i-wifi"/></svg>
+            <svg class="si si-battery"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+
+        <div class="screen-scroll">
+          <header class="home-head">
+            <div>
+              <p class="overline">Zona Norte · Turno mañana</p>
+              <h1 id="home-title">Mi ruta de hoy</h1>
+            </div>
+            <span class="sync-pill"><span class="sync-dot" aria-hidden="true"></span>Sincronizado 08:12</span>
+          </header>
+
+          <div class="kpi-grid">
+            <article class="kpi">
+              <span class="kpi-icon" aria-hidden="true"><svg class="icon"><use href="#i-box"/></svg></span>
+              <span class="kpi-value">12</span>
+              <span class="kpi-label">Paradas</span>
+            </article>
+            <article class="kpi kpi-success">
+              <span class="kpi-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+              <span class="kpi-value">5</span>
+              <span class="kpi-label">Entregadas</span>
+            </article>
+            <article class="kpi kpi-warning">
+              <span class="kpi-icon" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span>
+              <span class="kpi-value">7</span>
+              <span class="kpi-label">Pendientes</span>
+            </article>
+          </div>
+
+          <article class="next-stop" aria-labelledby="next-title">
+            <div class="next-head">
+              <p class="overline">Próxima parada</p>
+              <span class="badge badge-accent">12 min</span>
+            </div>
+            <div class="next-body">
+              <span class="avatar" aria-hidden="true">ML</span>
+              <div>
+                <h2 class="next-client" id="next-title">Minimarket La Esquina</h2>
+                <p class="next-address">
+                  <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+                  Av. 9 de Octubre 1420, sector Norte
+                </p>
+              </div>
+            </div>
+            <div class="next-foot">
+              <span>Llegada estimada <strong>08:24</strong></span>
+              <a class="next-link" href="#track">Ver en mapa</a>
+            </div>
+          </article>
+
+          <div class="list-head">
+            <h2 class="section-title">Paradas de hoy</h2>
+            <span class="list-count">12 en total</span>
+          </div>
+          <ul class="stop-list">
+            <li class="stop" data-state="done">
+              <span class="stop-num" aria-hidden="true">1</span>
+              <span class="stop-main">
+                <span class="stop-name">Minimarket La Esquina</span>
+                <span class="stop-meta">Av. 9 de Octubre 1420 · 08:12</span>
+              </span>
+              <span class="badge badge-success">Entregado</span>
+            </li>
+            <li class="stop" data-state="active">
+              <span class="stop-num" aria-hidden="true">2</span>
+              <span class="stop-main">
+                <span class="stop-name">Tienda Doña Rosa</span>
+                <span class="stop-meta">Calle Quilca 230 · 08:24</span>
+              </span>
+              <span class="badge badge-accent">En ruta</span>
+            </li>
+            <li class="stop" data-state="pending">
+              <span class="stop-num" aria-hidden="true">3</span>
+              <span class="stop-main">
+                <span class="stop-name">Abarrotes El Sol</span>
+                <span class="stop-meta">Av. del Ejército 815 · 09:15</span>
+              </span>
+              <span class="badge badge-neutral">Pendiente</span>
+            </li>
+            <li class="stop" data-state="pending">
+              <span class="stop-num" aria-hidden="true">4</span>
+              <span class="stop-main">
+                <span class="stop-name">Farmacia San Juan</span>
+                <span class="stop-meta">Calle Sucre 118 · 09:50</span>
+              </span>
+              <span class="badge badge-neutral">Pendiente</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="screen-footer">
+          <button class="btn btn-primary btn-block" type="button" data-go="#track">Iniciar ruta</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 03 · ORDER -->
+      <section class="screen" id="order" aria-labelledby="order-title">
+        <div class="statusbar">
+          <span class="statusbar-time">9:41</span>
+          <span class="statusbar-icons" aria-hidden="true">
+            <svg class="si si-signal"><use href="#i-signal"/></svg>
+            <svg class="si si-wifi"><use href="#i-wifi"/></svg>
+            <svg class="si si-battery"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+
+        <div class="screen-scroll">
+          <header class="subhead">
+            <button class="icon-btn" type="button" data-go="#home" aria-label="Volver al inicio">
+              <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+            </button>
+            <div class="subhead-title">
+              <p class="overline">Detalle del pedido</p>
+              <h1 id="order-title">Pedido #1042</h1>
+            </div>
+            <span class="badge badge-accent">En ruta</span>
+          </header>
+
+          <article class="card client-card" aria-labelledby="client-name">
+            <div class="client-main">
+              <span class="avatar avatar-accent" aria-hidden="true">ML</span>
+              <div>
+                <h2 class="client-name" id="client-name">Minimarket La Esquina</h2>
+                <p class="client-ref">Pedido confirmado · 07:58</p>
+              </div>
+            </div>
+            <dl class="meta-list">
+              <div>
+                <dt aria-hidden="true"><svg class="icon"><use href="#i-pin"/></svg></dt>
+                <dd>Av. 9 de Octubre 1420, sector Norte</dd>
+              </div>
+              <div>
+                <dt aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></dt>
+                <dd>+593 99 123 4567</dd>
+              </div>
+            </dl>
+          </article>
+
+          <section class="card items-card" aria-labelledby="items-title">
+            <div class="card-head">
+              <h2 class="section-title" id="items-title">Productos</h2>
+              <span class="list-count">3 ítems</span>
+            </div>
+            <ul class="item-list">
+              <li class="item-row">
+                <span class="item-main">
+                  <span class="item-name">Arroz 5 kg</span>
+                  <span class="item-meta">2 × $4,50</span>
+                </span>
+                <span class="item-total">$9,00</span>
+              </li>
+              <li class="item-row">
+                <span class="item-main">
+                  <span class="item-name">Aceite 1 L</span>
+                  <span class="item-meta">6 × $2,80</span>
+                </span>
+                <span class="item-total">$16,80</span>
+              </li>
+              <li class="item-row">
+                <span class="item-main">
+                  <span class="item-name">Detergente 900 ml</span>
+                  <span class="item-meta">3 × $3,25</span>
+                </span>
+                <span class="item-total">$9,75</span>
+              </li>
+            </ul>
+            <dl class="totals">
+              <div><dt>Subtotal</dt><dd>$35,55</dd></div>
+              <div><dt>Envío</dt><dd>$2,00</dd></div>
+              <div class="total"><dt>Total</dt><dd>$37,55</dd></div>
+            </dl>
+          </section>
+
+          <div class="field order-notes">
+            <label class="field-label" for="notes">Notas de entrega <span class="list-count">Opcional</span></label>
+            <textarea class="textarea" id="notes" rows="3" placeholder="Ej.: entregar en la puerta lateral"></textarea>
+          </div>
+        </div>
+
+        <div class="screen-footer">
+          <div class="footer-actions">
+            <button class="btn btn-primary" type="button" data-go="#confirm">Confirmar entrega</button>
+            <button class="btn btn-secondary" type="button">Reportar novedad</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 04 · TRACK -->
+      <section class="screen" id="track" aria-labelledby="track-title">
+        <div class="statusbar">
+          <span class="statusbar-time">9:41</span>
+          <span class="statusbar-icons" aria-hidden="true">
+            <svg class="si si-signal"><use href="#i-signal"/></svg>
+            <svg class="si si-wifi"><use href="#i-wifi"/></svg>
+            <svg class="si si-battery"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+
+        <div class="track-body">
+          <div class="map">
+            <svg class="map-art" viewBox="0 0 390 732" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa de la ruta de hoy con tres paradas marcadas">
+              <defs>
+                <pattern id="mapGrid" width="26" height="26" patternUnits="userSpaceOnUse">
+                  <path d="M26 0H0v26" fill="none" stroke="#E5E7EB" stroke-width="1"/>
+                </pattern>
+                <filter id="mapPinShadow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#101828" flood-opacity=".22"/>
+                </filter>
+              </defs>
+
+              <rect width="390" height="732" fill="#F4F5F7"/>
+              <rect width="390" height="732" fill="url(#mapGrid)" opacity=".55"/>
+
+              <!-- City blocks -->
+              <g fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1">
+                <rect x="16" y="44" width="112" height="92" rx="10"/>
+                <rect x="16" y="176" width="58" height="76" rx="10"/>
+                <rect x="88" y="176" width="40" height="76" rx="10"/>
+                <rect x="168" y="60" width="92" height="84" rx="10"/>
+                <rect x="168" y="200" width="76" height="88" rx="10"/>
+                <rect x="282" y="48" width="92" height="80" rx="10"/>
+                <rect x="290" y="190" width="84" height="90" rx="10"/>
+                <rect x="196" y="424" width="86" height="68" rx="10"/>
+                <rect x="296" y="424" width="78" height="68" rx="10"/>
+                <rect x="26" y="560" width="58" height="52" rx="10"/>
+                <rect x="240" y="680" width="120" height="42" rx="10"/>
+                <rect x="16" y="672" width="100" height="50" rx="10"/>
+              </g>
+
+              <!-- Parks -->
+              <g fill="#E7F5EF">
+                <rect x="276" y="540" width="100" height="112" rx="14"/>
+                <rect x="160" y="640" width="64" height="64" rx="10"/>
+              </g>
+
+              <!-- Roads -->
+              <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+                <path d="M0 646H390" stroke-width="30"/>
+                <path d="M0 520H390" stroke-width="22"/>
+                <path d="M0 400H390" stroke-width="24"/>
+                <path d="M140 380V560" stroke-width="20"/>
+                <path d="M262 300V430" stroke-width="20"/>
+                <path d="M340 0V320" stroke-width="24"/>
+                <path d="M44 500V732" stroke-width="20"/>
+                <path d="M44 520H150" stroke-width="20"/>
+                <path d="M140 400H270" stroke-width="16"/>
+                <path d="M262 300H390" stroke-width="16"/>
+              </g>
+
+              <!-- Main road axis lines -->
+              <g fill="none" stroke="#E5E7EB" stroke-width="1.2" stroke-dasharray="9 11">
+                <path d="M0 400H390"/>
+                <path d="M0 646H390"/>
+                <path d="M340 0V320"/>
+              </g>
+
+              <!-- Street labels -->
+              <g fill="#6B7280" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="8" font-weight="600" letter-spacing="1">
+                <text x="156" y="392">Av. 9 de Octubre</text>
+                <text x="352" y="140" transform="rotate(-90 352 140)">Calle Quilca</text>
+                <text x="16" y="670">Av. del Ejército</text>
+                <text x="288" y="600">Parque Norte</text>
+              </g>
+
+              <!-- Dotted route -->
+              <path d="M44 700V520H140V400H262V300H340V120" fill="none" stroke="#F2683C" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8"/>
+
+              <!-- Driver start -->
+              <circle cx="44" cy="700" r="8" fill="#FFFFFF" stroke="#3A3F49" stroke-width="2"/>
+              <circle cx="44" cy="700" r="2.5" fill="#3A3F49"/>
+
+              <!-- Pin 1 · delivered -->
+              <g filter="url(#mapPinShadow)">
+                <circle cx="44" cy="600" r="13" fill="#FFFFFF" stroke="#12805C" stroke-width="2.5"/>
+              </g>
+              <text x="44" y="604" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10" font-weight="700" fill="#12805C">1</text>
+
+              <!-- Pin 2 · active -->
+              <circle cx="140" cy="460" r="26" fill="#FEEDE7"/>
+              <g filter="url(#mapPinShadow)">
+                <circle cx="140" cy="460" r="16" fill="#F2683C" stroke="#FFFFFF" stroke-width="3"/>
+              </g>
+              <text x="140" y="464" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">2</text>
+
+              <!-- Pin 3 · pending -->
+              <g filter="url(#mapPinShadow)">
+                <circle cx="262" cy="350" r="13" fill="#FFFFFF" stroke="#3A3F49" stroke-width="2"/>
+              </g>
+              <text x="262" y="354" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10" font-weight="700" fill="#3A3F49">3</text>
+            </svg>
+
+            <div class="map-topbar">
+              <span class="map-topbar-icon" aria-hidden="true">
+                <svg class="icon"><use href="#i-nav"/></svg>
+              </span>
+              <span class="map-topbar-text">
+                <span class="map-topbar-title">Ruta Norte</span>
+                <span class="map-topbar-meta">7 paradas pendientes</span>
+              </span>
+              <span class="badge badge-accent">En ruta</span>
+            </div>
+          </div>
+
+          <div class="map-sheet">
+            <span class="sheet-handle" aria-hidden="true"></span>
+            <div class="sheet-head">
+              <p class="overline">Próxima parada</p>
+              <span class="badge badge-accent">12 min</span>
+            </div>
+            <h1 class="sheet-title" id="track-title">Minimarket La Esquina</h1>
+            <p class="sheet-address">
+              <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+              Av. 9 de Octubre 1420, sector Norte
+            </p>
+            <div class="sheet-actions">
+              <a class="btn btn-secondary" href="tel:+593991234567">
+                <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+                Llamar
+              </a>
+              <button class="btn btn-primary" type="button" data-go="#order">
+                <svg class="icon" aria-hidden="true"><use href="#i-nav"/></svg>
+                Cómo llegar
+              </button>
+            </div>
+            <p class="offline-note">
+              <svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>
+              Mapa offline · última sincronización 08:12
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 05 · CONFIRM -->
+      <section class="screen" id="confirm" aria-labelledby="confirm-title">
+        <div class="statusbar">
+          <span class="statusbar-time">9:41</span>
+          <span class="statusbar-icons" aria-hidden="true">
+            <svg class="si si-signal"><use href="#i-signal"/></svg>
+            <svg class="si si-wifi"><use href="#i-wifi"/></svg>
+            <svg class="si si-battery"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+
+        <div class="screen-scroll">
+          <header class="subhead">
+            <button class="icon-btn" type="button" data-go="#order" aria-label="Volver al pedido">
+              <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+            </button>
+            <div class="subhead-title">
+              <p class="overline">Pedido #1042</p>
+              <h1 id="confirm-title">Confirmar entrega</h1>
+            </div>
+          </header>
+
+          <div class="verify-head">
+            <h2 class="section-title">Verificación</h2>
+            <span class="check-progress" data-check-progress>2 de 2 completados</span>
+          </div>
+          <div class="checklist" data-checklist>
+            <label class="check-row">
+              <input type="checkbox" checked>
+              <span class="check-box" aria-hidden="true"></span>
+              <span class="check-text">Pedido completo</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" checked>
+              <span class="check-box" aria-hidden="true"></span>
+              <span class="check-text">Producto en buen estado</span>
+            </label>
+          </div>
+
+          <button class="scan-tile" type="button">
+            <svg class="scan-art" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="4" y="4" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>
+              <rect x="32" y="4" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>
+              <rect x="4" y="32" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>
+              <rect x="7" y="7" width="6" height="6" rx="1" fill="currentColor"/>
+              <rect x="35" y="7" width="6" height="6" rx="1" fill="currentColor"/>
+              <rect x="7" y="35" width="6" height="6" rx="1" fill="currentColor"/>
+              <rect x="21" y="8" width="4" height="4" rx="1" fill="currentColor"/>
+              <rect x="21" y="21" width="4" height="4" rx="1" fill="currentColor"/>
+              <rect x="31" y="22" width="4" height="4" rx="1" fill="currentColor"/>
+              <rect x="38" y="23" width="5" height="4" rx="1" fill="currentColor"/>
+              <rect x="22" y="31" width="4" height="4" rx="1" fill="currentColor"/>
+              <rect x="35" y="35" width="4" height="4" rx="1" fill="currentColor"/>
+              <rect x="21" y="38" width="9" height="3" rx="1.5" fill="currentColor"/>
+            </svg>
+            <span class="scan-label">Escanear código del pedido</span>
+          </button>
+
+          <button class="photo-tile" type="button">
+            <span class="photo-icon" aria-hidden="true">
+              <svg class="icon"><use href="#i-camera"/></svg>
+            </span>
+            <span class="photo-label">Foto de evidencia</span>
+            <span class="photo-meta">Agregar</span>
+          </button>
+
+          <div class="signature">
+            <div class="signature-pad">Firma aquí</div>
+            <span class="signature-label">Firma del cliente</span>
+          </div>
+        </div>
+
+        <div class="screen-footer">
+          <button class="btn btn-primary btn-block" type="button" data-go="#history">Guardar entrega</button>
+          <p class="queue-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>
+            Sin conexión. La entrega se sincronizará automáticamente.
+            <span class="badge badge-warning">(2 en cola)</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- SCREEN 06 · HISTORY -->
+      <section class="screen" id="history" aria-labelledby="history-title">
+        <div class="statusbar">
+          <span class="statusbar-time">9:41</span>
+          <span class="statusbar-icons" aria-hidden="true">
+            <svg class="si si-signal"><use href="#i-signal"/></svg>
+            <svg class="si si-wifi"><use href="#i-wifi"/></svg>
+            <svg class="si si-battery"><use href="#i-battery"/></svg>
+          </span>
+        </div>
+
+        <div class="screen-scroll">
+          <header class="home-head">
+            <div>
+              <p class="overline">Últimas 48 horas</p>
+              <h1 id="history-title">Historial</h1>
+            </div>
+            <span class="badge badge-success">4 entregas</span>
+          </header>
+
+          <div class="chips" data-chip-group role="group" aria-label="Filtrar historial">
+            <button class="chip" type="button" aria-pressed="false">Hoy</button>
+            <button class="chip" type="button" aria-pressed="true">Semana</button>
+            <button class="chip" type="button" aria-pressed="false">Todo</button>
+          </div>
+
+          <section class="card history-card" aria-label="Entregas recientes">
+            <ul>
+              <li class="history-row">
+                <span class="avatar avatar-accent" aria-hidden="true">ML</span>
+                <span class="history-main">
+                  <span class="history-client">Minimarket La Esquina</span>
+                  <span class="history-date">Hoy · 08:12</span>
+                </span>
+                <span class="history-side">
+                  <span class="history-total">$37,55</span>
+                  <span class="badge badge-success">Entregado</span>
+                </span>
+              </li>
+              <li class="history-row">
+                <span class="avatar avatar-success" aria-hidden="true">DR</span>
+                <span class="history-main">
+                  <span class="history-client">Tienda Doña Rosa</span>
+                  <span class="history-date">Hoy · 07:45</span>
+                </span>
+                <span class="history-side">
+                  <span class="history-total">$22,10</span>
+                  <span class="badge badge-success">Entregado</span>
+                </span>
+              </li>
+              <li class="history-row">
+                <span class="avatar" aria-hidden="true">ES</span>
+                <span class="history-main">
+                  <span class="history-client">Abarrotes El Sol</span>
+                  <span class="history-date">Ayer · 16:30</span>
+                </span>
+                <span class="history-side">
+                  <span class="history-total">$54,80</span>
+                  <span class="badge badge-success">Entregado</span>
+                </span>
+              </li>
+              <li class="history-row">
+                <span class="avatar" aria-hidden="true">SJ</span>
+                <span class="history-main">
+                  <span class="history-client">Farmacia San Juan</span>
+                  <span class="history-date">Ayer · 15:05</span>
+                </span>
+                <span class="history-side">
+                  <span class="history-total">$18,40</span>
+                  <span class="badge badge-warning">Pendiente</span>
+                </span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="card queue-card" aria-labelledby="queue-title">
+            <div class="card-head">
+              <h2 class="section-title" id="queue-title">Cola de sincronización</h2>
+              <span class="badge badge-warning">(2 en cola)</span>
+            </div>
+            <div class="queue-list">
+              <div class="queue-row">
+                <span class="queue-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-clock"/></svg>
+                </span>
+                <span class="queue-main">
+                  <span class="queue-title">Entrega #1039</span>
+                  <span class="queue-meta">Minimarket La Esquina · hace 4 min</span>
+                </span>
+                <span class="badge badge-warning">En espera</span>
+              </div>
+              <div class="queue-row">
+                <span class="queue-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-clock"/></svg>
+                </span>
+                <span class="queue-main">
+                  <span class="queue-title">Entrega #1041</span>
+                  <span class="queue-meta">Tienda Doña Rosa · hace 2 min</span>
+                </span>
+                <span class="badge badge-warning">En espera</span>
+              </div>
+            </div>
+          </section>
+
+          <article class="card profile-card" aria-label="Perfil del repartidor">
+            <span class="avatar avatar-accent" aria-hidden="true">CM</span>
+            <span class="profile-main">
+              <span class="profile-name">Carlos Méndez</span>
+              <span class="profile-meta">Repartidor · Zona Norte</span>
+            </span>
+            <span class="badge badge-neutral">Norte</span>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared bottom navigation: shown on home / order / track / history -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <a class="nav-item" href="#home" data-nav="home">
+        <span class="nav-icon" aria-hidden="true"><svg class="icon"><use href="#i-home"/></svg></span>
+        <span class="nav-label">Inicio</span>
+      </a>
+      <a class="nav-item" href="#track" data-nav="track">
+        <span class="nav-icon" aria-hidden="true"><svg class="icon"><use href="#i-route"/></svg></span>
+        <span class="nav-label">Ruta</span>
+      </a>
+      <a class="nav-item" href="#order" data-nav="order">
+        <span class="nav-icon" aria-hidden="true"><svg class="icon"><use href="#i-order"/></svg></span>
+        <span class="nav-label">Pedido</span>
+      </a>
+      <a class="nav-item" href="#history" data-nav="history">
+        <span class="nav-icon" aria-hidden="true"><svg class="icon"><use href="#i-history"/></svg></span>
+        <span class="nav-label">Historial</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+

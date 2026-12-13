@@ -1,0 +1,83 @@
+# openspec/config.yaml
+schema: spec-driven
+
+strict_tdd: true
+
+context: |
+  Proyecto: RutaStock (Reto Beyond The Browser) — estado greenfield (solo especificación en CONTEXT.md y Reto_Beyond_The_Browser.md; sin código, package.json ni test runner inicializados).
+  Dominio: Plataforma de distribución y entrega de productos a tiendas minoristas centrada en el rol Repartidor (RF01-RF12, RNF01-RNF11, pruebas P01-P10).
+  Frontend móvil propuesto (mobile/): React Native + Expo + TypeScript, Expo Router o React Navigation, SQLite (persistencia local), Expo SecureStore (sesión) y compilación APK autónoma (EAS Build / Android).
+  Backend propuesto (backend/): NestJS + TypeScript + Prisma ORM + PostgreSQL, API REST HTTPS documentada con OpenAPI/Swagger.
+  Arquitectura: Cliente-servidor Offline-First con patrón Repositorio por capas en móvil (Presentación -> Casos de uso -> Repositorios -> SQLite + Gestor de sincronización + SecureStore).
+  Reglas operativas: Estrategia de lectura Local-First, distinción explícita entre falta de Internet y backend no disponible, degradación controlada (nunca confirmar entregas sin aceptación del backend) y aislamiento/limpieza de sesión al cerrar sesión.
+  Idioma y estructura de planificación: Artefactos OpenSpec en español neutro/profesional, dividiendo explícitamente el trabajo entre Frontend (Mobile) y Backend.
+
+testing:
+  detected_at: "2026-12-13"
+  greenfield: false
+  global_strict_tdd_marker: true
+  strict_tdd_effective: true
+  strict_tdd_reason: "Jest, Supertest, ESLint, and TypeScript strict mode are installed and verified in backend/, and jest-expo, @testing-library/react-native, ESLint, and TypeScript strict mode are installed and verified in mobile/. Strict TDD Mode (RED -> GREEN -> REFACTOR) is active for both backend and mobile implementation."
+  runner:
+    available: true
+    framework: "Jest (NestJS backend) + jest-expo (React Native/Expo mobile)"
+    command: "npm --prefix backend test && npm --prefix mobile test"
+  layers:
+    unit:
+      available: true
+      tool: "Jest (npm --prefix backend test; npm --prefix mobile test)"
+    integration:
+      available: true
+      tool: "Jest + @nestjs/testing (npm --prefix backend test); jest-expo + @testing-library/react-native (npm --prefix mobile test)"
+    e2e:
+      available: true
+      tool: "Jest + Supertest (npm --prefix backend run test:e2e)"
+  coverage:
+    available: true
+    command: "npm --prefix backend run test:cov"
+  quality:
+    linter:
+      available: true
+      command: "npm --prefix backend run lint && npm --prefix mobile run lint"
+    type_checker:
+      available: true
+      command: "npm --prefix backend run typecheck && npm --prefix mobile run typecheck"
+    formatter:
+      available: false
+      command: ""
+
+rules:
+  proposal:
+    - Redactar todo el artefacto en español neutro y profesional, sin regionalismos ni voseo.
+    - Mantener el alcance alineado con la primera versión de RutaStock (RF01-RF12 y pruebas de supervivencia P01-P10); tratar la cola de escritura offline como mejora opcional claramente delimitada.
+    - Separar explícitamente el alcance, entregables e impacto entre Frontend (aplicación móvil Android) y Backend (API REST y base de datos central).
+    - Incluir plan de reversión (rollback) y mitigación de riesgos técnicos (compilación temprana de APK autónoma fuera de Expo Go y persistencia SQLite desde etapas iniciales).
+  specs:
+    - Redactar las especificaciones en español neutro y profesional.
+    - Utilizar escenarios estructurados en formato Dado/Cuando/Entonces (o Given/When/Then consistente) y palabras clave RFC 2119 (MUST, SHALL, SHOULD, MAY).
+    - Cubrir explícitamente los cinco estados de conectividad/sincronización (Online, Offline, Backend no disponible, Sincronizando, Error de sincronización).
+    - Especificar lectura Local-First, persistencia tras cierre total y reinicio sin red, degradación controlada en entregas sin confirmación remota y aislamiento de datos locales por usuario al cerrar sesión.
+  design:
+    - Redactar el diseño técnico en español neutro y profesional.
+    - Estructurar la arquitectura separando claramente Frontend móvil (mobile/) y Backend (backend/), detallando contratos REST, modelo de datos en PostgreSQL/Prisma y esquema local en SQLite con metadatos de sincronización.
+    - Incluir diagramas de secuencia en Mermaid para inicio de sesión y descarga inicial, consulta Local-First offline, confirmación remota de entrega y recuperación ante caída de red o de backend.
+    - Documentar decisiones arquitectónicas con su justificación y alternativas descartadas.
+  tasks:
+    - Redactar el plan de tareas en español neutro y profesional.
+    - Dividir explícitamente las tareas en bloques o secciones diferenciadas de Frontend (Mobile) y Backend (además de integración/pruebas de supervivencia P01-P10 y empaquetado APK), usando numeración jerárquica por fases.
+    - Mantener cada tarea acotada, verificable y completable en una sola sesión de trabajo.
+    - Incluir la configuración temprana de test runners, linter y type checker en mobile/ y backend/ para habilitar TDD en fases posteriores.
+  apply:
+    guidelines:
+      - Respetar estrictamente la separación por capas en móvil (las pantallas nunca invocan HTTP directamente; consumen casos de uso y repositorios).
+      - Nunca marcar una entrega u operación remota como confirmada sin respuesta exitosa del backend.
+      - No sobrescribir datos locales válidos en SQLite ante timeouts, errores HTTP o respuestas inválidas.
+      - Una vez inicializados los runners de pruebas en mobile/ y backend/, actualizar test_command y habilitar TDD conforme al marcador global Strict TDD Mode.
+    tdd: true
+    test_command: "npm --prefix backend test && npm --prefix mobile test"
+  verify:
+    test_command: "npm --prefix backend test && npm --prefix backend run test:e2e && npm --prefix mobile test"
+    build_command: "npm --prefix backend run build"
+    coverage_threshold: 0
+  archive:
+    - Advertir antes de fusionar deltas destructivos en las especificaciones principales.

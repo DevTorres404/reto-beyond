@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rutastock-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rutastock}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rutastock_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-rutastock}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rutastock} -d ${POSTGRES_DB:-rutastock}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rutastock-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: ${BACKEND_PORT:-3000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rutastock}:${POSTGRES_PASSWORD:-rutastock_dev_password}@postgres:5432/${POSTGRES_DB:-rutastock}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-rutastock_local_dev_jwt_secret_key_min_32_chars_2026}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  postgres_data:

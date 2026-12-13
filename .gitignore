@@ -1,0 +1,37 @@
+# Local AI runtime state
+.atl/
+.engram/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Dependencies and build outputs
+node_modules/
+dist/
+coverage/
+
+# Expo / React Native / Android artifacts
+.expo/
+*.apk
+*.keystore
+*.jks
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite*
+
+# Logs and OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local server ops notes, legacy templates, and release binaries
+SUBIR_CAMBIOS.md
+docs/entregables/formato.tex
+mockup/templates/flutter-parcel-app/
+releases/

@@ -1,0 +1,63 @@
+# RutaStock — Mockup UI
+
+Réplica visual de una app móvil **offline-first** para repartidores de una
+distribuidora minorista. El prototipo incluye seis pantallas navegables,
+construidas con HTML, CSS y JavaScript sin frameworks, sin build y sin recursos
+externos: funciona por completo con `file://`.
+
+Proyecto académico de la **UPSE** para el reto *Beyond The Browser*.
+
+## Pantallas
+
+| # | Archivo / hash | Contenido |
+|---|---|---|
+| 01 | `app.html#login` | Marca RutaStock, correo y contraseña, aviso de modo offline y versión. |
+| 02 | `app.html#home` | Ruta del día con KPIs, próxima parada y lista de paradas con estados. |
+| 03 | `app.html#order` | Pedido #1042: cliente, productos, totales, notas y acciones. |
+| 04 | `app.html#track` | Mapa simplificado con ruta y pines, hoja inferior y aviso de mapa offline. |
+| 05 | `app.html#confirm` | Verificación, escaneo QR, foto de evidencia, firma y cola de sincronización. |
+| 06 | `app.html#history` | Entregas recientes, filtros, cola de sincronización y perfil del repartidor. |
+
+La navegación inferior aparece en Inicio, Ruta, Pedido e Historial. El cambio de
+pantalla se controla con `location.hash`; si el hash está vacío o no es válido,
+la app muestra el acceso (`#login`).
+
+## Cómo abrirlo
+
+1. Abre `mockup/index.html` con doble clic (Chrome, Edge o Firefox).
+2. El tablero muestra las seis pantallas en marcos de 390 × 844 con iframes
+   interactivos.
+3. Para recorrer el flujo completo, abre `app.html` o usa el enlace
+   «Abrir app interactiva» del tablero.
+
+No hace falta servidor, npm ni conexión a internet.
+
+## Sistema visual
+
+Tokens definidos como variables CSS en `styles.css`:
+
+- Tinta `#14181F`, grafito `#3A3F49`, acero `#6B7280`.
+- Fondo niebla `#F4F5F7`, línea `#E5E7EB`, blanco `#FFFFFF`.
+- Acento naranja `#F2683C`, acento suave `#FEEDE7`.
+- Éxito `#12805C` / `#E7F5EF`; advertencia `#B45309` / `#FEF3C7`.
+- Radios 8 / 12 / 16 / 24; marco del teléfono 40.
+- Sombras `0 4px 12px rgba(16,24,40,.06)` y `0 12px 30px rgba(16,24,40,.10)`.
+- Tipografía: `Inter, "Segoe UI", system-ui, -apple-system, sans-serif`.
+  Base 13 px, títulos 17–22 px, etiquetas 10–11 px en mayúsculas con
+  `letter-spacing` de .06em.
+
+## Archivos
+
+- `index.html` — tablero de diseño con los seis marcos.
+- `app.html` — app de una sola pantalla con las seis secciones.
+- `styles.css` — tokens y estilos compartidos de ambas páginas.
+- `app.js` — ruteo por hash, navegación activa e interacciones menores.
+- `README.md` — este documento.
+- `templates/` — plantillas descargadas de GitHub como referencia visual
+  (ver `templates/README.md`).
+
+## Crédito
+
+Inspirado en el template "Real Logistics Mobile App UI" (Figma Community, Logistics App Case Study). No se descargó el archivo original: esta es una réplica HTML construida para el proyecto RutaStock.
+
+Referencia: https://www.figma.com/community/file/fLTp9qUKMI3tgdwe5alwxZ
