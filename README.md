@@ -217,7 +217,8 @@ Detalle de flujos y arranque en frío offline (`P04`) en [`docs/estrategia-offli
 - **APK compilada en Expo EAS (descarga directa)**: [https://expo.dev/artifacts/eas/MxVisiGFQJGRQ5KL4FBNC3DX9jwjmMPWTch0K8lQnWY.apk](https://expo.dev/artifacts/eas/MxVisiGFQJGRQ5KL4FBNC3DX9jwjmMPWTch0K8lQnWY.apk) (Build ID: `6f598691-a74b-41e9-8446-c9ad4411cf68`)
 - **Artefacto verificado**: `releases/rutastock-v1.0.0.apk` · Tamaño: `80.39 MB`
 - **SHA-256**: `5AB9497269BE341A9441ABADEA24A3814A26991561489A807F9A31D73EA1BACB`
-- **APK Release (`v1.0.0` en GitHub Releases)**: `[PENDIENTE: URL GitHub Release v1.0.0]`
+- **Repositorio público GitHub**: https://github.com/DevTorres404/reto-beyond
+- **APK Release (`v1.0.0` en GitHub Releases)**: https://github.com/DevTorres404/reto-beyond/releases/download/v1.0.0/rutastock-v1.0.0.apk *(página del release: https://github.com/DevTorres404/reto-beyond/releases/tag/v1.0.0)*
 
 ---
 
