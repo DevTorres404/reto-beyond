@@ -9,17 +9,17 @@ Este documento resume la verificación automatizada ejecutada sobre el código a
 | Componente | Suite / Verificación | Comando | Resultado | Estado |
 | :--- | :--- | :--- | :--- | :---: |
 | **Backend (`backend/`)** | Pruebas unitarias (Jest) | `npm --prefix backend test` | **22** pruebas aprobadas | ✅ Aprobado |
-| **Backend (`backend/`)** | Pruebas E2E (Supertest + PostgreSQL) | `npm --prefix backend run test:e2e` | **47** pruebas aprobadas | ✅ Aprobado |
-| **Backend (`backend/`)** | Total pruebas automatizadas | — | **69** pruebas (`22` unit + `47` e2e) | ✅ Aprobado |
+| **Backend (`backend/`)** | Pruebas E2E (Supertest + PostgreSQL) | `npm --prefix backend run test:e2e` | **53** pruebas aprobadas | ✅ Aprobado |
+| **Backend (`backend/`)** | Total pruebas automatizadas | — | **75** pruebas (`22` unit + `53` e2e) | ✅ Aprobado |
 | **Backend (`backend/`)** | Tipado estricto y lint | `npm --prefix backend run typecheck` · `lint` | Código de salida `0` | ✅ Aprobado |
-| **Frontend Móvil (`mobile/`)** | Pruebas unitarias e integración (Jest) | `npm --prefix mobile test` | **78** pruebas en **15** suites aprobadas | ✅ Aprobado |
+| **Frontend Móvil (`mobile/`)** | Pruebas unitarias e integración (Jest) | `npm --prefix mobile test` | **99** pruebas en **20** suites aprobadas | ✅ Aprobado |
 | **Frontend Móvil (`mobile/`)** | Tipado estricto y lint (incl. fronteras de capa) | `npm --prefix mobile run typecheck` · `lint` | Código de salida `0` | ✅ Aprobado |
 | **Despliegue HTTPS en vivo** | Sonda pública de salud | `GET https://rutastock-api.labtorres.me/api/health` | `200 OK` (`status: "ok"`, `database: "up"`) | ✅ Verificado |
 
 ### Cobertura Funcional Cubierta por Suites Automatizadas
 
-- **Backend (69 pruebas)**: `AllExceptionsFilter`, `SanitizedLoggerService` (cero fugas de JWT/contraseñas), `/api/health` (`200` vs `503`), login/logout/me, RBAC y aislamiento `403` entre repartidores, lecturas de tiendas/productos/pedidos/rutas, y `POST /api/deliveries` (`201`, replay idempotente `200`, `409 IDEMPOTENCY_KEY_MISMATCH`, `409 ORDER_ALREADY_FINALIZED`, validaciones condicionales).
-- **Mobile (78 pruebas / 15 suites)**: migración SQLite `v001_initial`, `UserPurgeDao` atómico (`RF12`), `SessionVault`, `HttpClient` con `AbortController`, `HealthProbe`, máquina de 5 estados, `FullSyncService` con `COMMIT`/`ROLLBACK`, `BootstrapSessionUseCase` offline (`P04`), repositorios Local-First (`P05`), `ConfirmDeliveryUseCase` con degradación controlada (`RF11`, `P06`) y pantallas/componentes clave.
+- **Backend (75 pruebas)**: `AllExceptionsFilter`, `SanitizedLoggerService` (cero fugas de JWT/contraseñas), `/api/health` (`200` vs `503`), login/logout/me, RBAC y aislamiento `403` entre repartidores, lecturas de tiendas/productos/pedidos/rutas, `GET /api/sync/changes` incremental y `POST /api/deliveries` (`201`, replay idempotente `200`, `409 IDEMPOTENCY_KEY_MISMATCH`, `409 ORDER_ALREADY_FINALIZED`, validaciones condicionales).
+- **Mobile (99 pruebas / 20 suites)**: migración SQLite `v001_initial`, `UserPurgeDao` atómico (`RF12`), `SessionVault`, `HttpClient` con `AbortController`, `HealthProbe`, máquina de 5 estados, `FullSyncService` con `COMMIT`/`ROLLBACK`, `BootstrapSessionUseCase` offline (`P04`), repositorios Local-First (`P05`), `ConfirmDeliveryUseCase` con degradación controlada (`RF11`, `P06`), cola Nivel 3, enlaces Google Maps de Santa Elena, refresco por foco/sincronización y pantallas/componentes clave.
 
 ---
 

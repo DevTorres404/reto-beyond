@@ -191,11 +191,11 @@ Detalle de flujos y arranque en frío offline (`P04`) en [`docs/estrategia-offli
 
 ## 11. Resultados de Pruebas Automatizadas y Protocolo `P01`–`P10`
 
-### Verificación automatizada aprobada (**148 pruebas en verde**)
+### Verificación automatizada aprobada (**174 pruebas en verde**)
 
-- **Backend (`backend/`)**: `22` pruebas unitarias + `47` pruebas e2e = **69 pruebas aprobadas** (`typecheck` y `lint` en `0`).
-- **Frontend Móvil (`mobile/`)**: **79 pruebas aprobadas** en `15` suites (`typecheck` y `lint` en `0`).
-- **Total consolidado**: **148 pruebas automatizadas aprobadas**.
+- **Backend (`backend/`)**: `22` pruebas unitarias + `53` pruebas e2e = **75 pruebas aprobadas** (`typecheck` y `lint` en `0`).
+- **Frontend Móvil (`mobile/`)**: **99 pruebas aprobadas** en `20` suites (`typecheck` y `lint` en `0`).
+- **Total consolidado**: **174 pruebas automatizadas aprobadas**.
 - **Despliegue en vivo**: `GET https://rutastock-api.labtorres.me/api/health` verificado en `200 OK` (`database: "up"`).
 
 ### Protocolo en dispositivo Android físico (`P01`–`P10` + `RF12`)
@@ -214,9 +214,9 @@ Detalle de flujos y arranque en frío offline (`P04`) en [`docs/estrategia-offli
 
 ## 13. Descarga Directa de la APK (Expo EAS y GitHub Releases)
 
-- **APK compilada en Expo EAS (descarga directa)**: [https://expo.dev/artifacts/eas/MxVisiGFQJGRQ5KL4FBNC3DX9jwjmMPWTch0K8lQnWY.apk](https://expo.dev/artifacts/eas/MxVisiGFQJGRQ5KL4FBNC3DX9jwjmMPWTch0K8lQnWY.apk) (Build ID: `6f598691-a74b-41e9-8446-c9ad4411cf68`)
-- **Artefacto verificado**: `releases/rutastock-v1.0.0.apk` · Tamaño: `80.39 MB`
-- **SHA-256**: `5AB9497269BE341A9441ABADEA24A3814A26991561489A807F9A31D73EA1BACB`
+- **APK compilada en Expo EAS (descarga directa)**: [https://expo.dev/artifacts/eas/syigpEo8_hJqOyfXa6E0lYXEF3_LUBTFepPBpf9jcnY.apk](https://expo.dev/artifacts/eas/syigpEo8_hJqOyfXa6E0lYXEF3_LUBTFepPBpf9jcnY.apk) (Build ID: `47b92250-eed1-4835-90c9-c2e32e0f2348`)
+- **Artefacto verificado**: `releases/rutastock-v1.0.0.apk` · Tamaño: `80.44 MB`
+- **SHA-256**: `1860EC89A369E587967BDFB2ACC2C3FDA346C905C9AEC9EA90025DA3FFB9BBDD`
 - **Repositorio público GitHub**: https://github.com/DevTorres404/reto-beyond
 - **APK Release (`v1.0.0` en GitHub Releases)**: https://github.com/DevTorres404/reto-beyond/releases/download/v1.0.0/rutastock-v1.0.0.apk *(página del release: https://github.com/DevTorres404/reto-beyond/releases/tag/v1.0.0)*
 

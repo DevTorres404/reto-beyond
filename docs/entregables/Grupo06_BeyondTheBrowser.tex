@@ -213,7 +213,7 @@
     \item \textbf{Repositorio público de GitHub:} \url{https://github.com/DevTorres404/reto-beyond}
     \item \textbf{Descarga pública de la APK Android:}
     \begin{itemize}
-        \item \textbf{Compilación Expo EAS (directa):} \url{https://expo.dev/artifacts/eas/MxVisiGFQJGRQ5KL4FBNC3DX9jwjmMPWTch0K8lQnWY.apk} (Build ID: \texttt{6f598691-a74b-41e9-8446-c9ad4411cf68}; artefacto \texttt{releases/rutastock-v1.0.0.apk}; tamaño \texttt{80.39 MB}; SHA-256: \texttt{5AB9497269BE341A9441ABADEA24A381\allowbreak 4A26991561489A807F9A31D73EA1BACB}).
+        \item \textbf{Compilación Expo EAS (directa):} \url{https://expo.dev/artifacts/eas/syigpEo8_hJqOyfXa6E0lYXEF3_LUBTFepPBpf9jcnY.apk} (Build ID: \texttt{47b92250-eed1-4835-90c9-c2e32e0f2348}; artefacto \texttt{releases/rutastock-v1.0.0.apk}; tamaño \texttt{80.44 MB}; SHA-256: \texttt{1860EC89A369E587967BDFB2ACC2C3FD\allowbreak A346C905C9AEC9EA90025DA3FFB9BBDD}).
         \item \textbf{GitHub Release \texttt{v1.0.0}:} \url{https://github.com/DevTorres404/reto-beyond/releases/download/v1.0.0/rutastock-v1.0.0.apk} (página del release: \url{https://github.com/DevTorres404/reto-beyond/releases/tag/v1.0.0}).
     \end{itemize}
     \item \textbf{Video de demostración y defensa (5--8 min):} \texttt{[PENDIENTE: URL video 5--8 min]}
@@ -391,7 +391,7 @@ RutaStock evita la ambigüedad habitual entre ``sin Internet'' y ``servidor caí
 
 \subsection{Resultados de Verificación Automatizada y Despliegue en Vivo}
 
-La solución cuenta con \textbf{148 pruebas automatizadas en verde} ejecutadas sobre el código fuente final, además de verificación estática (\texttt{typecheck} y \texttt{lint} con código de salida \texttt{0}) y comprobación directa del backend HTTPS y su base de datos sembrada en producción:
+La solución cuenta con \textbf{174 pruebas automatizadas en verde} ejecutadas sobre el código fuente final, además de verificación estática (\texttt{typecheck} y \texttt{lint} con código de salida \texttt{0}) y comprobación directa del backend HTTPS y su base de datos sembrada en producción:
 
 \begin{table}[H]
 \centering
@@ -404,16 +404,16 @@ La solución cuenta con \textbf{148 pruebas automatizadas en verde} ejecutadas s
 \textcolor{white}{\textbf{Alcance cubierto}} &
 \textcolor{white}{\textbf{Resultado}} \\
 \midrule[0.8pt]
-\textbf{Backend} & 22 unit + 47 e2e (\textbf{69 pruebas}) & \texttt{AllExceptionsFilter}, \texttt{SanitizedLoggerService}, \texttt{/api/health} (\texttt{200}/\texttt{503}), JWT/RBAC (\texttt{403}), lecturas y \texttt{POST /api/deliveries} (\texttt{201}, replay \texttt{200}, \texttt{409}). & \textbf{69/69 OK} \\
+\textbf{Backend} & 22 unit + 53 e2e (\textbf{75 pruebas}) & \texttt{AllExceptionsFilter}, \texttt{SanitizedLoggerService}, \texttt{/api/health} (\texttt{200}/\texttt{503}), JWT/RBAC (\texttt{403}), lecturas, \texttt{GET /api/sync/changes} y \texttt{POST /api/deliveries} (\texttt{201}, replay \texttt{200}, \texttt{409}). & \textbf{75/75 OK} \\
 \rowcolor{rowgray}
-\textbf{Frontend Móvil} & \textbf{79 pruebas} en 15 suites (Jest) & Migración SQLite \texttt{v001\_initial}, \texttt{UserPurgeDao}, \texttt{SessionVault}, \texttt{HttpClient}, regresión de prefijo \texttt{/api}, \texttt{HealthProbe}, máquina de 5 estados, \texttt{FullSyncService}, \texttt{BootstrapSessionUseCase} y UI. & \textbf{79/79 OK} \\
+\textbf{Frontend Móvil} & \textbf{99 pruebas} en 20 suites (Jest) & Migración SQLite \texttt{v001\_initial}, \texttt{UserPurgeDao}, \texttt{SessionVault}, \texttt{HttpClient}, \texttt{HealthProbe}, máquina de 5 estados, \texttt{FullSyncService}, \texttt{BootstrapSessionUseCase}, cola Nivel 3, Google Maps Santa Elena y UI. & \textbf{99/99 OK} \\
 \textbf{Análisis Estático} & \texttt{typecheck} + \texttt{lint} (Backend y Mobile) & Tipado estricto TypeScript y verificación de fronteras de capa en \texttt{mobile/.eslintrc.cjs}. & \textbf{Exit 0} \\
 \rowcolor{rowgray}
-\textbf{Producción HTTPS} & \texttt{GET /api/health} + semilla PostgreSQL & \texttt{https://rutastock-api.\allowbreak labtorres.me/api/health} verificado en \texttt{200 OK} (\texttt{database: "up"}) y datos semilla idempotentes cargados. & \textbf{Verificado} \\
-\textbf{Build Android APK} & Expo EAS (\texttt{production}) & Artefacto \texttt{releases/rutastock-v1.0.0.apk} (\texttt{80.39 MB}), SHA-256 verificado y descargable sin Metro/Expo Go. & \textbf{Compilada} \\
+\textbf{Producción HTTPS} & \texttt{GET /api/health} + semilla PostgreSQL & \texttt{https://rutastock-api.\allowbreak labtorres.me/api/health} verificado en \texttt{200 OK} (\texttt{database: "up"}) y tiendas reales de Santa Elena cargadas. & \textbf{Verificado} \\
+\textbf{Build Android APK} & Expo EAS (\texttt{production}) & Artefacto \texttt{releases/rutastock-v1.0.0.apk} (\texttt{80.44 MB}), SHA-256 verificado y descargable sin Metro/Expo Go. & \textbf{Compilada} \\
 \bottomrule[1.2pt]
 \end{tabularx}
-\caption{Resumen de la verificación automatizada (148 pruebas en verde), análisis estático, despliegue HTTPS y artefacto APK.}
+\caption{Resumen de la verificación automatizada (174 pruebas en verde), análisis estático, despliegue HTTPS y artefacto APK.}
 \label{tab:automatizadas}
 \end{table}
 
@@ -433,9 +433,9 @@ Con el fin de mantener transparencia absoluta, la Tabla~\ref{tab:protocolo} dist
 \textcolor{white}{\textbf{Respaldo automatizado / vivo}} &
 \textcolor{white}{\textbf{Android físico}} \\
 \midrule[0.8pt]
-\textbf{P01} & Instalación y arranque APK & Instalar \texttt{rutastock-v1.0.0.apk} sin Metro ni Expo Go y abrir inicio de sesión autónomo. & APK compilada en EAS (\texttt{80.39 MB}, SHA-256 verificado). & \texttt{PENDIENTE} \\
+\textbf{P01} & Instalación y arranque APK & Instalar \texttt{rutastock-v1.0.0.apk} sin Metro ni Expo Go y abrir inicio de sesión autónomo. & APK compilada en EAS (\texttt{80.44 MB}, SHA-256 verificado). & \texttt{PENDIENTE} \\
 \rowcolor{rowgray}
-\textbf{P02} & Login y carga HTTPS real & Autenticar \texttt{carlos.mendoza@\allowbreak rutastock.local} y sincronizar Ruta Norte, 5 tiendas, 12 productos y 6 pedidos. & Backend HTTPS \texttt{200 OK} + semilla + 47 e2e en verde. & \texttt{PENDIENTE} \\
+\textbf{P02} & Login y carga HTTPS real & Autenticar \texttt{carlos.mendoza@\allowbreak rutastock.local} y sincronizar Ruta Santa Elena -- La Libertad, 4 tiendas, 12 productos y 4 pedidos. & Backend HTTPS \texttt{200 OK} + semilla + 53 e2e en verde. & \texttt{PENDIENTE} \\
 \textbf{P03} & Modo avión (\texttt{OFFLINE}) & Activar modo avión y verificar transición limpia a banner \texttt{OFFLINE} sin bloqueos. & Suites de máquina de 5 estados y \texttt{Connectivity\allowbreak Banner}. & \texttt{PENDIENTE} \\
 \rowcolor{rowgray}
 \textbf{P04} & Cierre total y arranque en frío & Forzar cierre del proceso en modo avión y reabrir directo a Resumen Operativo desde SQLite. & Suite \texttt{Bootstrap\allowbreak SessionUseCase} offline aprobada. & \texttt{PENDIENTE} \\
@@ -495,7 +495,7 @@ Durante la integración entre el cliente móvil, los contenedores Docker y el fl
 
 \begin{tcolorbox}[formalbox]
 \textbf{Conclusión Técnica:}
-\textbf{RutaStock} materializa el principio central del reto \textit{Beyond The Browser}: una aplicación móvil sigue siendo operativa cuando la red desaparece o el backend deja de responder. La separación estricta por capas, la persistencia relacional en SQLite con transacciones atómicas y \texttt{ROLLBACK}, el resguardo cifrado de sesiones en \texttt{Expo SecureStore}, la máquina de 5 estados y la confirmación idempotente de entregas en NestJS + PostgreSQL 16 se encuentran verificados mediante \textbf{148 pruebas automatizadas en verde}, un backend HTTPS operativo en producción y una APK Android autónoma de \texttt{80.39 MB} compilada en Expo EAS. Con los espacios de verificación en dispositivo físico, enlace de repositorio público, Release \texttt{v1.0.0} y video de defensa claramente identificados, el proyecto queda listo para su validación final y entrega académica.
+\textbf{RutaStock} materializa el principio central del reto \textit{Beyond The Browser}: una aplicación móvil sigue siendo operativa cuando la red desaparece o el backend deja de responder. La separación estricta por capas, la persistencia relacional en SQLite con transacciones atómicas y \texttt{ROLLBACK}, el resguardo cifrado de sesiones en \texttt{Expo SecureStore}, la máquina de 5 estados y la confirmación idempotente de entregas en NestJS + PostgreSQL 16 se encuentran verificados mediante \textbf{174 pruebas automatizadas en verde}, un backend HTTPS operativo en producción y una APK Android autónoma de \texttt{80.44 MB} compilada en Expo EAS. Con los espacios de verificación en dispositivo físico y video de defensa claramente identificados, el proyecto queda listo para su validación final y entrega académica.
 \end{tcolorbox}
 
 \end{document}
