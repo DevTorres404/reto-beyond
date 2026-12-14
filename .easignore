@@ -1,0 +1,27 @@
+# Monorepo root .easignore for Expo EAS Build
+.git/
+.atl/
+.engram/
+backend/
+docs/
+evidence/
+mockup/
+openspec/
+releases/
+SUBIR_CAMBIOS.md
+docker-compose.yml
+render.yaml
+CONTEXT.md
+Reto_Beyond_The_Browser.md
+README.md
+
+# Mobile build exclusions (matches mobile/.easignore)
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/coverage/
+mobile/*.log
+mobile/.env
+mobile/.env.*
+!mobile/.env.example
+mobile/package-lock.json
