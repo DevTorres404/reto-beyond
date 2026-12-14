@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Tabs, useRouter } from 'expo-router';
 import {
   HomeIcon,
+  MoreIcon,
   OrdersIcon,
   ProductsIcon,
   RouteIcon,
@@ -93,6 +94,7 @@ export default function AuthenticatedTabsLayout() {
           <Tabs.Screen
             name="stores"
             options={{
+              href: null,
               title: 'Tiendas',
               tabBarIcon: ({ focused }) => (
                 <TabIconBadge focused={focused}>
@@ -115,10 +117,22 @@ export default function AuthenticatedTabsLayout() {
           <Tabs.Screen
             name="products"
             options={{
+              href: null,
               title: 'Productos',
               tabBarIcon: ({ focused }) => (
                 <TabIconBadge focused={focused}>
                   <ProductsIcon size={18} color={focused ? colors.accent : colors.steel} />
+                </TabIconBadge>
+              )
+            }}
+          />
+          <Tabs.Screen
+            name="more"
+            options={{
+              title: 'Más',
+              tabBarIcon: ({ focused }) => (
+                <TabIconBadge focused={focused}>
+                  <MoreIcon size={22} color={focused ? colors.accent : colors.steel} />
                 </TabIconBadge>
               )
             }}
@@ -132,14 +146,14 @@ export default function AuthenticatedTabsLayout() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.white
+    backgroundColor: colors.mist
   },
   statusHeader: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs + 2,
     paddingBottom: spacing.sm,
     gap: 6,
-    backgroundColor: colors.white,
+    backgroundColor: colors.mist,
     borderBottomWidth: 1,
     borderBottomColor: colors.line
   },
@@ -172,22 +186,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderTopColor: colors.line,
     borderTopWidth: 1,
-    height: 64,
-    paddingTop: 6,
-    paddingBottom: 6
+    minHeight: 76,
+    paddingTop: 10
   },
   tabBarItem: {
     gap: 2
   },
   tabBarLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     letterSpacing: 0.2
   },
   tabIconPill: {
-    width: 44,
-    height: 26,
-    borderRadius: radii.sm,
+    width: 56,
+    height: 30,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center'
   },

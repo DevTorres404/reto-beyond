@@ -5,15 +5,19 @@ import type { OrderStatus, VisitStatus } from '../repositories/types';
  * Shared visual tokens derived from mockup/styles.css for RutaStock mobile screens.
  */
 export const colors = {
-  ink: '#14181f',
-  graphite: '#3a3f49',
-  steel: '#6b7280',
-  mist: '#f4f5f7',
-  line: '#e5e7eb',
+  ink: '#192824',
+  graphite: '#43534d',
+  steel: '#6c7771',
+  mist: '#f6f5f1',
+  line: '#e7e9e2',
   white: '#ffffff',
 
-  accent: '#f2683c',
-  accentSoft: '#feede7',
+  accent: '#c94320',
+  accentBright: '#ea5429',
+  accentSoft: '#fff0e8',
+  darkSurface: '#243b32',
+  onDark: '#c3d2c8',
+  lime: '#d9f28b',
 
   success: '#12805c',
   successSoft: '#e7f5ef',
@@ -30,8 +34,8 @@ export const colors = {
 
 export const radii = {
   sm: 8,
-  md: 12,
-  lg: 16,
+  md: 14,
+  lg: 20,
   xl: 24,
   pill: 999
 } as const;
@@ -47,34 +51,34 @@ export const spacing = {
 
 export const typography = {
   h1: {
-    fontSize: 21,
+    fontSize: 28,
     fontWeight: '700' as const,
     letterSpacing: -0.4,
-    lineHeight: 26
+    lineHeight: 34
   },
   h2: {
-    fontSize: 17,
+    fontSize: 20,
     fontWeight: '700' as const,
     letterSpacing: -0.2,
-    lineHeight: 22
+    lineHeight: 26
   },
   h3: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600' as const,
-    lineHeight: 19
+    lineHeight: 22
   },
   body: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '400' as const,
-    lineHeight: 19
+    lineHeight: 22
   },
   caption: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontWeight: '500' as const,
-    lineHeight: 16
+    lineHeight: 18
   },
   overline: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700' as const,
     letterSpacing: 0.8
   }
@@ -160,6 +164,17 @@ export function getOrderStatusStyle(status: OrderStatus): StatusBadgeStyle {
 export function getVisitStatusStyle(status: VisitStatus): StatusBadgeStyle {
   return VISIT_STATUS_BADGE_STYLES[status];
 }
+
+export const orderStatusLabels: Record<OrderStatus, string> = {
+  PENDIENTE: 'Pendiente',
+  ENTREGADO: 'Entregado',
+  NO_ENTREGADO: 'No entregado',
+  INCIDENCIA: 'Incidencia'
+};
+
+export const visitStatusLabels: Record<VisitStatus, string> = {
+  PENDIENTE: 'Pendiente', VISITADA: 'Visitada', OMITIDA: 'Omitida'
+};
 
 export function getInitials(label: string): string {
   const tokens = label

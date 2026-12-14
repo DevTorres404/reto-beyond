@@ -7,7 +7,8 @@ import {
   Text,
   View
 } from 'react-native';
-import { SyncIcon, TruckIcon } from '../../components/AppIcons';
+import { SyncIcon } from '../../components/AppIcons';
+import { BrandLogo } from '../../components/BrandLogo';
 import { ConnectivityBanner } from '../../components/ConnectivityBanner';
 import { LastSyncBadge } from '../../components/LastSyncBadge';
 import {
@@ -113,13 +114,13 @@ export function SyncScreen({
           {driverName ? (
             <Text style={styles.profileAvatarText}>{getInitials(driverName)}</Text>
           ) : (
-            <TruckIcon size={20} color={colors.accent} />
+            <BrandLogo size={42} wordmark={false} />
           )}
         </View>
         <View style={styles.profileInfo}>
           <Text style={styles.profileName}>{driverName ?? 'Sesión activa'}</Text>
           <Text style={styles.profileMeta}>
-            {driverRole ?? 'REPARTIDOR'} · Almacenamiento local SQLite
+            {driverRole === 'ADMINISTRADOR' ? 'Administrador' : 'Repartidor'} · Datos en este dispositivo
           </Text>
         </View>
       </View>
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mist
   },
   content: {
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.md
   },
   screenTitle: {
@@ -289,7 +290,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     backgroundColor: colors.white,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: colors.line,
     borderRadius: radii.lg,
     padding: spacing.md,
@@ -322,10 +323,10 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.white,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: colors.line,
     borderRadius: radii.lg,
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.md,
     ...shadows.sm
   },
@@ -343,7 +344,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radii.md,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: spacing.xs + 2,
     alignItems: 'flex-start'
   },
@@ -363,7 +364,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4
   },
   statusPillText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700'
   },
   syncMetaBlock: {
@@ -375,7 +376,7 @@ const styles = StyleSheet.create({
   lastErrorBox: {
     backgroundColor: colors.dangerSoft,
     borderRadius: radii.md,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: 2
   },
   lastErrorLabel: {

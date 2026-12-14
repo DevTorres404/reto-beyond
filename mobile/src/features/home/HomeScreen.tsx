@@ -18,12 +18,13 @@ import {
   StoreIcon,
   SyncIcon
 } from '../../components/AppIcons';
+import { BrandLogo } from '../../components/BrandLogo';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
+import { openStoreInGoogleMaps } from '../../components/googleMapsLink';
 import {
   colors,
   getInitials,
   radii,
-  shadows,
   spacing,
   typography
 } from '../../components/theme';
@@ -113,7 +114,7 @@ export function HomeScreen({
             <Text style={styles.driverAvatarText}>{getInitials(driverName)}</Text>
           </View>
           <View style={styles.driverInfo}>
-            <Text style={styles.overline}>RESUMEN OPERATIVO</Text>
+            <Text style={styles.overline}>Qué bueno verte en ruta</Text>
             <Text style={styles.driverName}>{driverName}</Text>
             {profile?.email ? (
               <Text style={styles.driverMeta} numberOfLines={1}>
@@ -121,15 +122,103 @@ export function HomeScreen({
               </Text>
             ) : null}
           </View>
-          <View style={styles.rolePill}>
-            <Text style={styles.roleText}>{profile?.role ?? 'REPARTIDOR'}</Text>
-          </View>
+          <BrandLogo size={44} wordmark={false} />
         </View>
       </View>
 
+      {/* Active route progress card */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Tu recorrido de hoy</Text>
+        {activeRoute ? (
+          <View style={styles.routeCard}>
+            <View style={styles.routeHead}>
+              <View style={styles.routeTitleWrap}>
+                <Text style={styles.routeCode}>{activeRoute.code}</Text>
+                <Text style={styles.routeName}>{activeRoute.name}</Text>
+              </View>
+              <View style={styles.statusBadge}>
+                <Text style={styles.statusBadgeText}>{activeRoute.status === 'EN_PROGRESO' ? 'En curso' : activeRoute.status === 'COMPLETADA' ? 'Completada' : 'Asignada'}</Text>
+              </View>
+            </View>
+
+            <View style={styles.progressHeaderRow}>
+              <Text style={styles.routeProgressLabel}>
+                {activeRoute.visitedStops} / {activeRoute.totalStops} paradas
+              </Text>
+              <Text style={styles.progressPercentText}>{progressPercent}%</Text>
+            </View>
+
+            <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: progressPercent }} style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
+            </View>
+          </View>
+        ) : (
+          <EmptyOrErrorState
+            title="Sin ruta asignada"
+            description="No hay una ruta activa en la base local."
+          />
+        )}
+      </View>
+
+      {/* Highlighted Next Stop hero card */}
+      {nextStop ? (
+        <View testID="home-next-stop-card" style={styles.nextStopCard}>
+          <View style={styles.nextStopHead}>
+            <Text style={styles.nextStopOverline}>PRÓXIMA PARADA</Text>
+            <View style={styles.nextStopBadge}>
+              <View style={styles.nextStopDot} />
+              <Text style={styles.nextStopBadgeText}>Parada #{nextStop.stopOrder}</Text>
+            </View>
+          </View>
+
+          <View style={styles.nextStopBody}>
+            <View style={styles.nextStopAvatar}>
+              <Text style={styles.nextStopAvatarText}>{getInitials(nextStop.storeName)}</Text>
+            </View>
+            <View style={styles.nextStopInfo}>
+              <Text style={styles.nextStopName}>{nextStop.storeName}</Text>
+              <View style={styles.nextStopAddressRow}>
+                <MapPinIcon size={13} color={colors.accent} />
+                <Text style={styles.nextStopAddress} numberOfLines={2}>
+                  {nextStop.storeAddress}
+                </Text>
+              </View>
+              {nextStop.orderNumber ? (
+                <Text style={styles.nextStopOrderMeta}>Pedido {nextStop.orderNumber}</Text>
+              ) : null}
+            </View>
+          </View>
+
+          <View style={styles.nextStopActions}>
+            <Pressable
+              testID="home-open-maps-next-stop"
+              style={styles.nextStopSecondaryBtn}
+              onPress={() => {
+                void openStoreInGoogleMaps(nextStop.storeName, nextStop.storeAddress);
+              }}
+              accessibilityRole="button"
+            >
+              <NavigationIcon size={16} color={colors.ink} />
+              <Text style={styles.nextStopSecondaryBtnText}>Abrir en Google Maps</Text>
+            </Pressable>
+
+            {nextStop.orderId && onOpenOrder ? (
+              <Pressable
+                testID="home-next-stop-order-button"
+                style={styles.nextStopPrimaryBtn}
+                onPress={() => onOpenOrder(nextStop.orderId as string)}
+                accessibilityRole="button"
+              >
+                <Text style={styles.nextStopPrimaryBtnText}>Ver pedido</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+
       {/* 3-column primary KPI strip + secondary breakdown */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>PEDIDOS ASIGNADOS ({summary.totalOrders})</Text>
+        <Text style={styles.sectionTitle}>Así va tu jornada</Text>
 
         <View style={styles.kpiStrip}>
           <View style={styles.kpiTile}>
@@ -186,94 +275,6 @@ export function HomeScreen({
             </Text>
           </View>
         </View>
-      </View>
-
-      {/* Highlighted Next Stop hero card */}
-      {nextStop ? (
-        <View testID="home-next-stop-card" style={styles.nextStopCard}>
-          <View style={styles.nextStopHead}>
-            <Text style={styles.nextStopOverline}>PRÓXIMA PARADA</Text>
-            <View style={styles.nextStopBadge}>
-              <View style={styles.nextStopDot} />
-              <Text style={styles.nextStopBadgeText}>Parada #{nextStop.stopOrder}</Text>
-            </View>
-          </View>
-
-          <View style={styles.nextStopBody}>
-            <View style={styles.nextStopAvatar}>
-              <Text style={styles.nextStopAvatarText}>{getInitials(nextStop.storeName)}</Text>
-            </View>
-            <View style={styles.nextStopInfo}>
-              <Text style={styles.nextStopName}>{nextStop.storeName}</Text>
-              <View style={styles.nextStopAddressRow}>
-                <MapPinIcon size={13} color={colors.accent} />
-                <Text style={styles.nextStopAddress} numberOfLines={2}>
-                  {nextStop.storeAddress}
-                </Text>
-              </View>
-              {nextStop.orderNumber ? (
-                <Text style={styles.nextStopOrderMeta}>Pedido {nextStop.orderNumber}</Text>
-              ) : null}
-            </View>
-          </View>
-
-          <View style={styles.nextStopActions}>
-            <Pressable
-              testID="home-next-stop-map-button"
-              style={styles.nextStopPrimaryBtn}
-              onPress={() => onNavigate('route')}
-              accessibilityRole="button"
-            >
-              <NavigationIcon size={14} color={colors.white} />
-              <Text style={styles.nextStopPrimaryBtnText}>Ver en mapa</Text>
-            </Pressable>
-
-            {nextStop.orderId && onOpenOrder ? (
-              <Pressable
-                testID="home-next-stop-order-button"
-                style={styles.nextStopSecondaryBtn}
-                onPress={() => onOpenOrder(nextStop.orderId as string)}
-                accessibilityRole="button"
-              >
-                <Text style={styles.nextStopSecondaryBtnText}>Ver pedido</Text>
-              </Pressable>
-            ) : null}
-          </View>
-        </View>
-      ) : null}
-
-      {/* Active route progress card */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>RUTA ACTIVA</Text>
-        {activeRoute ? (
-          <View style={styles.routeCard}>
-            <View style={styles.routeHead}>
-              <View style={styles.routeTitleWrap}>
-                <Text style={styles.routeCode}>{activeRoute.code}</Text>
-                <Text style={styles.routeName}>{activeRoute.name}</Text>
-              </View>
-              <View style={styles.statusBadge}>
-                <Text style={styles.statusBadgeText}>{activeRoute.status}</Text>
-              </View>
-            </View>
-
-            <View style={styles.progressHeaderRow}>
-              <Text style={styles.routeProgressLabel}>
-                {activeRoute.visitedStops} / {activeRoute.totalStops} paradas
-              </Text>
-              <Text style={styles.progressPercentText}>{progressPercent}%</Text>
-            </View>
-
-            <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
-            </View>
-          </View>
-        ) : (
-          <EmptyOrErrorState
-            title="Sin ruta asignada"
-            description="No hay una ruta activa en la base local."
-          />
-        )}
       </View>
 
       {/* Quick access grid */}
@@ -339,8 +340,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mist
   },
   content: {
-    padding: spacing.lg,
-    gap: spacing.lg
+    padding: spacing.xl, gap: spacing.xxl
   },
   centered: {
     flex: 1,
@@ -359,12 +359,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mist
   },
   headerCard: {
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    ...shadows.sm
+    paddingVertical: spacing.sm
   },
   headerRow: {
     flexDirection: 'row',
@@ -372,12 +367,7 @@ const styles = StyleSheet.create({
     gap: spacing.md
   },
   driverAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.md,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center'
+    width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center'
   },
   driverAvatarText: {
     fontSize: 15,
@@ -393,46 +383,24 @@ const styles = StyleSheet.create({
     color: colors.steel
   },
   driverName: {
-    ...typography.h2,
-    color: colors.ink
+    ...typography.h1, color: colors.ink
   },
   driverMeta: {
     ...typography.caption,
     color: colors.steel
   },
-  rolePill: {
-    backgroundColor: colors.accentSoft,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: radii.sm
-  },
-  roleText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.accent
-  },
   section: {
     gap: spacing.sm
   },
   sectionTitle: {
-    ...typography.overline,
-    color: colors.steel
+    ...typography.h2, color: colors.ink
   },
   kpiStrip: {
     flexDirection: 'row',
     gap: spacing.sm
   },
   kpiTile: {
-    flex: 1,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.lg,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.sm,
-    alignItems: 'center',
-    gap: 4,
-    ...shadows.sm
+    flex: 1, backgroundColor: colors.white, borderRadius: radii.lg, paddingVertical: spacing.lg, paddingHorizontal: spacing.xs, alignItems: 'center', gap: 5
   },
   kpiIconBox: {
     width: 32,
@@ -443,9 +411,7 @@ const styles = StyleSheet.create({
     marginBottom: 2
   },
   kpiValue: {
-    fontSize: 22,
-    fontWeight: '800',
-    lineHeight: 26
+    fontSize: 30, fontWeight: '700', lineHeight: 36, letterSpacing: -1
   },
   kpiLabel: {
     ...typography.caption,
@@ -457,15 +423,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm
   },
   secondaryStatCard: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm
+    flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 4, padding: spacing.sm
   },
   secondaryStatLabel: {
     ...typography.caption,
@@ -477,13 +435,7 @@ const styles = StyleSheet.create({
     fontWeight: '800'
   },
   nextStopCard: {
-    backgroundColor: colors.accentSoft,
-    borderWidth: 1,
-    borderColor: '#f8c4b2',
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    ...shadows.sm
+    backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: radii.xl, padding: spacing.xl, gap: spacing.lg
   },
   nextStopHead: {
     flexDirection: 'row',
@@ -496,13 +448,7 @@ const styles = StyleSheet.create({
     color: colors.accent
   },
   nextStopBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: colors.white,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3
+    flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.mist, borderRadius: radii.pill, paddingHorizontal: spacing.sm, paddingVertical: 5
   },
   nextStopDot: {
     width: 6,
@@ -521,17 +467,10 @@ const styles = StyleSheet.create({
     gap: spacing.md
   },
   nextStopAvatar: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.md,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center'
+    width: 52, height: 52, borderRadius: radii.lg, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center'
   },
   nextStopAvatarText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.ink
+    fontSize: 18, fontWeight: '700', color: colors.accent
   },
   nextStopInfo: {
     flex: 1,
@@ -562,45 +501,19 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs
   },
   nextStopPrimaryBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    minHeight: 40,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
-    paddingHorizontal: spacing.md
+    flex: 1, minHeight: 50, borderRadius: radii.md, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', padding: spacing.sm
   },
   nextStopPrimaryBtnText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: colors.white
+    fontSize: 14, fontWeight: '700', color: colors.white
   },
   nextStopSecondaryBtn: {
-    flex: 1,
-    minHeight: 40,
-    borderRadius: radii.md,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md
+    flex: 1, minHeight: 50, flexDirection: 'row', gap: 7, borderRadius: radii.md, backgroundColor: colors.mist, alignItems: 'center', justifyContent: 'center', padding: spacing.sm
   },
   nextStopSecondaryBtnText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: colors.ink
+    fontSize: 14, fontWeight: '600', color: colors.ink, flexShrink: 1, textAlign: 'center'
   },
   routeCard: {
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    ...shadows.sm
+    backgroundColor: colors.ink, borderRadius: radii.xl, padding: spacing.xxl, gap: spacing.lg, overflow: 'hidden'
   },
   routeHead: {
     flexDirection: 'row',
@@ -613,23 +526,16 @@ const styles = StyleSheet.create({
     gap: 2
   },
   routeCode: {
-    ...typography.overline,
-    color: colors.accent
+    ...typography.overline, color: colors.onDark
   },
   routeName: {
-    ...typography.h2,
-    color: colors.ink
+    ...typography.h2, color: colors.white
   },
   statusBadge: {
-    backgroundColor: colors.successSoft,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4
+    backgroundColor: colors.darkSurface, borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: 6, flexShrink: 1
   },
   statusBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.success
+    ...typography.caption, fontWeight: '600', color: colors.lime
   },
   progressHeaderRow: {
     flexDirection: 'row',
@@ -637,25 +543,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between'
   },
   routeProgressLabel: {
-    ...typography.caption,
-    color: colors.graphite,
-    fontWeight: '600'
+    ...typography.body, color: colors.onDark
   },
   progressPercentText: {
-    ...typography.caption,
-    color: colors.accent,
-    fontWeight: '700'
+    fontSize: 30, lineHeight: 36, color: colors.lime, fontWeight: '700', letterSpacing: -1
   },
   progressTrack: {
-    height: 8,
-    backgroundColor: colors.mist,
-    borderRadius: radii.pill,
-    overflow: 'hidden'
+    height: 6, backgroundColor: colors.darkSurface, borderRadius: radii.pill, overflow: 'hidden'
   },
   progressFill: {
-    height: '100%',
-    backgroundColor: colors.accent,
-    borderRadius: radii.pill
+    height: '100%', backgroundColor: colors.lime, borderRadius: radii.pill
   },
   quickNavGrid: {
     flexDirection: 'row',
@@ -663,18 +560,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm
   },
   quickNavButton: {
-    width: '48%',
-    minHeight: 54,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    ...shadows.sm
+    width: '48%', minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.white, borderRadius: radii.lg, padding: spacing.md
   },
   quickNavIcon: {
     width: 32,

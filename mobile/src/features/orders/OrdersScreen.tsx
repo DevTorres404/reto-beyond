@@ -18,6 +18,7 @@ import {
   colors,
   getInitials,
   getOrderStatusStyle,
+  orderStatusLabels,
   radii,
   shadows,
   spacing,
@@ -116,10 +117,10 @@ export function OrdersScreen({
             <View style={styles.cardHead}>
               <Text style={styles.orderNumber}>{item.orderNumber}</Text>
               <View style={[styles.badge, { backgroundColor: badgeStyle.bg }]}>
-                <Text style={[styles.badgeText, { color: badgeStyle.text }]}>{item.status}</Text>
+                <Text style={[styles.badgeText, { color: badgeStyle.text }]}>{orderStatusLabels[item.status]}</Text>
               </View>
             </View>
-            <Text style={styles.storeName} numberOfLines={1}>
+            <Text style={styles.storeName} numberOfLines={2}>
               {item.storeName}
             </Text>
           </View>
@@ -159,14 +160,15 @@ export function OrdersScreen({
             const isActive = selectedFilter === filter;
             return (
               <Pressable
-                key={filter}
+                key={filter === 'TODOS' ? 'Todos' : orderStatusLabels[filter]}
                 testID={`order-filter-${filter}`}
+                accessibilityState={{ selected: isActive }}
                 style={[styles.filterChip, isActive && styles.filterChipActive]}
                 onPress={() => setSelectedFilter(filter)}
                 accessibilityRole="button"
               >
                 <Text style={[styles.filterChipText, isActive && styles.filterChipTextActive]}>
-                  {filter}
+                  {filter === 'TODOS' ? 'Todos' : orderStatusLabels[filter]}
                 </Text>
               </Pressable>
             );
@@ -255,7 +257,9 @@ const styles = StyleSheet.create({
   },
   filterChip: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingVertical: spacing.sm,
     borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.line,
@@ -266,7 +270,7 @@ const styles = StyleSheet.create({
     borderColor: colors.ink
   },
   filterChipText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
     color: colors.graphite
   },
@@ -287,15 +291,15 @@ const styles = StyleSheet.create({
     padding: spacing.lg
   },
   listContent: {
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.md
   },
   card: {
     backgroundColor: colors.white,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: colors.line,
     borderRadius: radii.lg,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: spacing.sm,
     ...shadows.sm
   },
@@ -313,7 +317,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   avatarText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '800',
     color: colors.graphite
   },
@@ -328,8 +332,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm
   },
   orderNumber: {
-    ...typography.h3,
-    color: colors.ink
+    ...typography.caption,
+    color: colors.steel
   },
   badge: {
     borderRadius: radii.sm,
@@ -337,12 +341,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '700'
   },
   storeName: {
-    ...typography.body,
-    color: colors.graphite,
+    ...typography.h2,
+    color: colors.ink,
     fontWeight: '600'
   },
   metaRow: {
@@ -372,7 +376,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.warning,
     borderRadius: radii.md,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: 2
   },
   queueTrayTitle: {

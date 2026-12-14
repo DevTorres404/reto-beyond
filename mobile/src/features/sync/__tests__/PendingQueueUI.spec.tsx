@@ -160,7 +160,7 @@ describe('Level 3 Pending Queue & Conflict UI Badges (16.4)', () => {
     expect(screen.getByTestId('order-detail-conflict-box')).toHaveTextContent(
       /El pedido ya fue cerrado previamente en el servidor \(HTTP 409\)/
     );
-    expect(screen.getByTestId('order-status-badge')).toHaveTextContent('PENDIENTE');
+    expect(screen.getByTestId('order-status-badge')).toHaveTextContent('Pendiente');
   });
 
   it('renders PENDIENTE (no confirmada) badge in OrderDetailScreen for local pending orders', async () => {
@@ -191,7 +191,7 @@ describe('Level 3 Pending Queue & Conflict UI Badges (16.4)', () => {
     expect(screen.getByTestId('order-detail-sync-badge')).toHaveTextContent(
       'PENDIENTE (no confirmada)'
     );
-    expect(screen.getByTestId('order-status-badge')).toHaveTextContent('PENDIENTE');
+    expect(screen.getByTestId('order-status-badge')).toHaveTextContent('Pendiente');
   });
 
   it('renders Cola de sincronización tray in SyncScreen distinguishing PENDIENTE (no confirmada), SINCRONIZADA, and CONFLICTO', async () => {

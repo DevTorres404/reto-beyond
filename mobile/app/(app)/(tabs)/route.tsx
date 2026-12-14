@@ -49,6 +49,7 @@ export default function RouteTabRoute() {
       onOpenOrder={handleOpenOrder}
       lastSyncAt={lastSyncAt}
       isOffline={isOffline}
+      connectivityState={connectivity.state}
       focusVersion={focusVersion}
     />
   );

@@ -7,21 +7,21 @@ import {
   Text,
   View
 } from 'react-native';
-import { MapPinIcon } from '../../components/AppIcons';
+import { MapPinIcon, NavigationIcon, WifiOffIcon } from '../../components/AppIcons';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
-import { OfflineRouteMap } from '../../components/OfflineRouteMap';
+import { openStoreInGoogleMaps } from '../../components/googleMapsLink';
 import {
   colors,
   getVisitStatusStyle,
+  orderStatusLabels,
   radii,
   shadows,
   spacing,
-  typography
+  typography,
+  visitStatusLabels
 } from '../../components/theme';
 import { useRefreshOnSyncOrFocus } from '../../components/useFocusRefresh';
 import type { RouteStopRecord, RouteWithStops } from '../../repositories/types';
-
-export type RouteViewMode = 'map' | 'list';
 
 export interface RouteScreenProps {
   userId: string;
@@ -30,7 +30,19 @@ export interface RouteScreenProps {
   onOpenOrder: (orderId: string) => void;
   lastSyncAt?: string | null;
   isOffline?: boolean;
+  connectivityState?: 'ONLINE' | 'OFFLINE' | 'BACKEND_UNAVAILABLE' | 'SYNCING' | 'SYNC_ERROR';
   focusVersion?: number;
+}
+
+function getRouteStatusLabel(status: RouteWithStops['status']): string {
+  switch (status) {
+    case 'EN_PROGRESO':
+      return 'En curso';
+    case 'COMPLETADA':
+      return 'Completada';
+    default:
+      return 'Asignada';
+  }
 }
 
 export function RouteScreen({
@@ -40,13 +52,12 @@ export function RouteScreen({
   onOpenOrder,
   lastSyncAt = null,
   isOffline = false,
+  connectivityState,
   focusVersion = 0
 }: RouteScreenProps) {
   const [route, setRoute] = useState<RouteWithStops | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<RouteViewMode>('map');
-  const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
 
   const fetchRoute = useCallback(async () => {
     setIsLoading(true);
@@ -103,23 +114,21 @@ export function RouteScreen({
   }
 
   const orderedStops = [...route.stops].sort((a, b) => a.stopOrder - b.stopOrder);
-  const defaultSelectedId =
-    orderedStops.find((stop) => stop.visitStatus === 'PENDIENTE')?.id ??
-    orderedStops[0]?.id ??
-    null;
-  const activeStopId =
-    selectedStopId && orderedStops.some((stop) => stop.id === selectedStopId)
-      ? selectedStopId
-      : defaultSelectedId;
+  const totalStops = orderedStops.length;
+  const visitedStops = orderedStops.filter((stop) => stop.visitStatus === 'VISITADA').length;
+  const progressPercent = totalStops > 0 ? Math.round((visitedStops / totalStops) * 100) : 0;
+  const nextStop = orderedStops.find((stop) => stop.visitStatus === 'PENDIENTE') ?? null;
+  const showOfflineNote =
+    isOffline || connectivityState === 'OFFLINE' || connectivityState === 'BACKEND_UNAVAILABLE';
 
   const renderStop = ({ item }: { item: RouteStopRecord }) => {
     const statusStyle = getVisitStatusStyle(item.visitStatus);
-    const isHighlighted = viewMode === 'map' && item.id === activeStopId;
+    const isNextPending = nextStop?.id === item.id;
 
     return (
       <View
         testID={`route-stop-order-${item.stopOrder}`}
-        style={[styles.stopCard, isHighlighted ? styles.stopCardHighlighted : null]}
+        style={[styles.stopCard, isNextPending ? styles.stopCardHighlighted : null]}
       >
         <View style={styles.stopHeader}>
           <View
@@ -127,7 +136,7 @@ export function RouteScreen({
               styles.orderBubble,
               item.visitStatus === 'VISITADA'
                 ? styles.orderBubbleDone
-                : isHighlighted
+                : isNextPending
                   ? styles.orderBubbleActive
                   : null
             ]}
@@ -138,21 +147,36 @@ export function RouteScreen({
             <Text style={styles.storeName}>{item.storeName}</Text>
             <View style={styles.addressRow}>
               <MapPinIcon size={12} color={colors.steel} />
-              <Text style={styles.storeAddress} numberOfLines={1}>
+              <Text style={styles.storeAddress} numberOfLines={2}>
                 {item.storeAddress}
               </Text>
             </View>
           </View>
           <View style={[styles.badge, { backgroundColor: statusStyle.bg }]}>
-            <Text style={[styles.badgeText, { color: statusStyle.text }]}>{item.visitStatus}</Text>
+            <Text style={[styles.badgeText, { color: statusStyle.text }]}>
+              {visitStatusLabels[item.visitStatus]}
+            </Text>
           </View>
         </View>
 
         {item.orderNumber ? (
           <Text style={styles.orderMeta}>
-            Pedido {item.orderNumber} {item.orderStatus ? `· ${item.orderStatus}` : ''}
+            Pedido {item.orderNumber}{' '}
+            {item.orderStatus ? `· ${orderStatusLabels[item.orderStatus]}` : ''}
           </Text>
         ) : null}
+
+        <Pressable
+          testID={`open-maps-stop-${item.stopOrder}`}
+          style={styles.mapsButton}
+          onPress={() => {
+            void openStoreInGoogleMaps(item.storeName, item.storeAddress);
+          }}
+          accessibilityRole="button"
+        >
+          <NavigationIcon size={15} color={colors.ink} />
+          <Text style={styles.mapsButtonText}>Abrir en Google Maps</Text>
+        </Pressable>
 
         <View style={styles.actionsRow}>
           <Pressable
@@ -188,57 +212,103 @@ export function RouteScreen({
       renderItem={renderStop}
       ListHeaderComponent={
         <View style={styles.headerStack}>
-          <View style={styles.segmentedWrap}>
-            <Pressable
-              testID="route-view-map"
-              style={[styles.segmentBtn, viewMode === 'map' ? styles.segmentBtnActive : null]}
-              onPress={() => setViewMode('map')}
-              accessibilityRole="button"
-            >
-              <Text
-                style={[styles.segmentText, viewMode === 'map' ? styles.segmentTextActive : null]}
-              >
-                Mapa
+          {/* Route Header Card */}
+          <View style={styles.routeHeader}>
+            <View style={styles.routeHeaderTop}>
+              <View style={styles.routeHeaderTitleWrap}>
+                <Text style={styles.overline}>{route.code}</Text>
+                <Text style={styles.routeTitle}>{route.name}</Text>
+                <Text style={styles.routeMeta}>Fecha: {route.routeDate}</Text>
+              </View>
+              <View style={styles.routeStatusBadge}>
+                <Text style={styles.routeStatusBadgeText}>
+                  {getRouteStatusLabel(route.status)}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.progressHeaderRow}>
+              <Text style={styles.progressLabel}>
+                {visitedStops} / {totalStops} visitadas
               </Text>
-            </Pressable>
-            <Pressable
-              testID="route-view-list"
-              style={[styles.segmentBtn, viewMode === 'list' ? styles.segmentBtnActive : null]}
-              onPress={() => setViewMode('list')}
-              accessibilityRole="button"
+              <Text style={styles.progressPercent}>{progressPercent}%</Text>
+            </View>
+
+            <View
+              accessibilityRole="progressbar"
+              accessibilityValue={{ min: 0, max: 100, now: progressPercent }}
+              style={styles.progressTrack}
             >
-              <Text
-                style={[styles.segmentText, viewMode === 'list' ? styles.segmentTextActive : null]}
-              >
-                Lista
-              </Text>
-            </Pressable>
+              <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
+            </View>
+
+            {showOfflineNote ? (
+              <View testID="route-offline-maps-note" style={styles.offlineNote}>
+                <WifiOffIcon size={14} color={colors.onDark} />
+                <Text style={styles.offlineNoteText}>
+                  Direcciones disponibles sin conexión · Abrir Google Maps requiere red o mapa
+                  descargado
+                </Text>
+              </View>
+            ) : null}
           </View>
 
-          {viewMode === 'map' ? (
-            <OfflineRouteMap
-              route={route}
-              selectedStopId={activeStopId}
-              onSelectStop={(stop) => setSelectedStopId(stop.id)}
-              onOpenStore={onOpenStore}
-              onOpenOrder={onOpenOrder}
-              lastSyncAt={lastSyncAt}
-              isOffline={isOffline}
-              embedMode
-            />
-          ) : (
-            <View style={styles.routeHeader}>
-              <Text style={styles.overline}>{route.code}</Text>
-              <Text style={styles.routeTitle}>{route.name}</Text>
-              <Text style={styles.routeMeta}>
-                Fecha: {route.routeDate} · Estado: {route.status}
+          {/* Highlighted Next Stop Card */}
+          {nextStop ? (
+            <View testID="route-next-stop-card" style={styles.nextStopCard}>
+              <View style={styles.nextStopHeader}>
+                <Text style={styles.nextStopOverline}>PRÓXIMA PARADA</Text>
+                <View style={styles.nextStopPill}>
+                  <View style={styles.nextStopDot} />
+                  <Text style={styles.nextStopPillText}>Parada #{nextStop.stopOrder}</Text>
+                </View>
+              </View>
+
+              <Text style={styles.nextStopStoreName}>
+                #{nextStop.stopOrder} · {nextStop.storeName}
               </Text>
+
+              <View style={styles.addressRow}>
+                <MapPinIcon size={13} color={colors.accent} />
+                <Text style={styles.nextStopAddress} numberOfLines={2}>
+                  {nextStop.storeAddress}
+                </Text>
+              </View>
+
+              {nextStop.orderNumber ? (
+                <Text style={styles.orderMeta}>Pedido {nextStop.orderNumber}</Text>
+              ) : null}
+
+              <View style={styles.actionsRow}>
+                <Pressable
+                  testID="route-next-stop-open-maps"
+                  style={styles.nextStopMapsButton}
+                  onPress={() => {
+                    void openStoreInGoogleMaps(nextStop.storeName, nextStop.storeAddress);
+                  }}
+                  accessibilityRole="button"
+                >
+                  <NavigationIcon size={15} color={colors.ink} />
+                  <Text style={styles.mapsButtonText}>Abrir en Google Maps</Text>
+                </Pressable>
+
+                {nextStop.orderId ? (
+                  <Pressable
+                    testID="route-next-stop-order-button"
+                    style={styles.primaryButton}
+                    onPress={() => onOpenOrder(nextStop.orderId as string)}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.primaryButtonText}>Ver pedido</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             </View>
-          )}
+          ) : null}
 
           <View style={styles.listSectionHeader}>
-            <Text style={styles.listSectionTitle}>PARADAS DE LA RUTA</Text>
-            <Text style={styles.listSectionCount}>{orderedStops.length} en total</Text>
+            <Text style={styles.listSectionTitle}>Tus paradas</Text>
+            <Text style={styles.listSectionCount}>{totalStops} en total</Text>
           </View>
         </View>
       }
@@ -258,7 +328,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mist
   },
   content: {
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.md
   },
   centered: {
@@ -281,53 +351,145 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.xs
   },
-  segmentedWrap: {
-    flexDirection: 'row',
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.md,
-    padding: 3,
-    ...shadows.sm
-  },
-  segmentBtn: {
-    flex: 1,
-    minHeight: 36,
-    borderRadius: radii.sm,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  segmentBtnActive: {
-    backgroundColor: colors.ink
-  },
-  segmentText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: colors.steel
-  },
-  segmentTextActive: {
-    color: colors.white
-  },
   routeHeader: {
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    gap: 4,
+    backgroundColor: colors.ink,
+    borderRadius: radii.xl,
+    padding: spacing.xl,
+    gap: spacing.md,
     ...shadows.sm
+  },
+  routeHeaderTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing.sm
+  },
+  routeHeaderTitleWrap: {
+    flex: 1,
+    gap: 2
   },
   overline: {
     ...typography.overline,
-    color: colors.accent
+    color: colors.onDark
   },
   routeTitle: {
-    ...typography.h1,
-    color: colors.ink
+    ...typography.h2,
+    color: colors.white
   },
   routeMeta: {
     ...typography.caption,
-    color: colors.steel
+    color: colors.onDark
+  },
+  routeStatusBadge: {
+    backgroundColor: colors.darkSurface,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
+    flexShrink: 1
+  },
+  routeStatusBadgeText: {
+    ...typography.caption,
+    fontWeight: '600',
+    color: colors.lime
+  },
+  progressHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  },
+  progressLabel: {
+    ...typography.body,
+    color: colors.onDark
+  },
+  progressPercent: {
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '700',
+    color: colors.lime
+  },
+  progressTrack: {
+    height: 6,
+    backgroundColor: colors.darkSurface,
+    borderRadius: radii.pill,
+    overflow: 'hidden'
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: colors.lime,
+    borderRadius: radii.pill
+  },
+  offlineNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.darkSurface,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm
+  },
+  offlineNoteText: {
+    ...typography.caption,
+    color: colors.onDark,
+    flex: 1
+  },
+  nextStopCard: {
+    backgroundColor: colors.white,
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    borderRadius: radii.xl,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    ...shadows.sm
+  },
+  nextStopHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm
+  },
+  nextStopOverline: {
+    ...typography.overline,
+    color: colors.accent
+  },
+  nextStopPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.mist,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4
+  },
+  nextStopDot: {
+    width: 6,
+    height: 6,
+    borderRadius: radii.pill,
+    backgroundColor: colors.accent
+  },
+  nextStopPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.ink
+  },
+  nextStopStoreName: {
+    ...typography.h3,
+    color: colors.ink
+  },
+  nextStopAddress: {
+    ...typography.caption,
+    color: colors.graphite,
+    flex: 1
+  },
+  nextStopMapsButton: {
+    flex: 1,
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: radii.md,
+    backgroundColor: colors.mist,
+    paddingHorizontal: spacing.sm
   },
   listSectionHeader: {
     flexDirection: 'row',
@@ -346,10 +508,10 @@ const styles = StyleSheet.create({
   },
   stopCard: {
     backgroundColor: colors.white,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: colors.line,
     borderRadius: radii.lg,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: spacing.sm,
     ...shadows.sm
   },
@@ -405,7 +567,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '700'
   },
   orderMeta: {
@@ -413,13 +575,28 @@ const styles = StyleSheet.create({
     color: colors.graphite,
     fontWeight: '600'
   },
+  mapsButton: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: radii.md,
+    backgroundColor: colors.mist,
+    paddingHorizontal: spacing.md
+  },
+  mapsButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.ink
+  },
   actionsRow: {
     flexDirection: 'row',
     gap: spacing.sm
   },
   secondaryButton: {
     flex: 1,
-    minHeight: 38,
+    minHeight: 48,
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.line,
@@ -428,20 +605,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   secondaryButtonText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     color: colors.ink
   },
   primaryButton: {
     flex: 1,
-    minHeight: 38,
+    minHeight: 48,
     borderRadius: radii.md,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center'
   },
   primaryButtonText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     color: colors.white
   }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="RutaStock">
+<rect width="256" height="256" rx="60" fill="#ea5429"/>
+<path d="M76 184V78Q76 64 90 64H132C184 64 184 132 132 132H96L169 190" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M78 101h30" stroke="#fff" stroke-width="14"/>
+<circle cx="114" cy="101" r="12" fill="#ea5429" stroke="#fff" stroke-width="10"/>
+<circle cx="177" cy="196" r="15" fill="#ea5429" stroke="#fff" stroke-width="12"/>
+</svg>

@@ -3,6 +3,16 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { LoginScreen } from '../LoginScreen';
 
 describe('LoginScreen (13.2)', () => {
+  it('toggles password visibility without changing the entered password', async () => {
+    await render(<LoginScreen onLogin={jest.fn()} />);
+    await fireEvent.changeText(screen.getByTestId('login-password-input'), 'sample-secret');
+    expect(screen.getByTestId('login-password-input').props.secureTextEntry).toBe(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+    expect(screen.getByTestId('login-password-input').props.secureTextEntry).toBe(false);
+    expect(screen.getByTestId('login-password-input').props.value).toBe('sample-secret');
+    await fireEvent.press(screen.getByRole('button', { name: 'Ocultar contraseña' }));
+    expect(screen.getByTestId('login-password-input').props.secureTextEntry).toBe(true);
+  });
   it('submits credentials, shows finite loading state, and invokes onLogin', async () => {
     let resolveLogin: () => void = () => undefined;
     const onLogin = jest.fn(

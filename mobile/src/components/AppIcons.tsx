@@ -7,6 +7,10 @@ export interface AppIconProps {
   color?: string;
 }
 
+export function MoreIcon({ size = 22, color = colors.ink }: AppIconProps) {
+  return <View style={{ width: size, height: size, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: size / 7 }}>{[0, 1, 2].map((dot) => <View key={dot} style={{ width: size / 5, height: size / 5, borderRadius: size / 10, backgroundColor: color }} />)}</View>;
+}
+
 /**
  * Pure React Native geometric vector icons (zero native dependencies, zero font loading).
  * Built with crisp hairline primitives so every icon renders identically online and offline.

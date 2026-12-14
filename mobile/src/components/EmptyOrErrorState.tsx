@@ -73,6 +73,8 @@ const styles = StyleSheet.create({
     textAlign: 'center'
   },
   button: {
+    minHeight: 48,
+    justifyContent: 'center',
     marginTop: spacing.xs,
     backgroundColor: colors.accent,
     borderRadius: radii.md,

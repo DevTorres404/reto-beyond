@@ -8,10 +8,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: '0.1.0',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
+  icon: './assets/brand/icon.png',
   android: {
     package: 'com.rutastock.mobile',
     adaptiveIcon: {
-      backgroundColor: '#f2683c'
+      backgroundColor: '#ea5429',
+      foregroundImage: './assets/brand/adaptive-icon.png'
     }
   },
   plugins: ['expo-router', 'expo-sqlite', 'expo-secure-store'],

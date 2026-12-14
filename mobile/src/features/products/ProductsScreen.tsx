@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    height: 44,
+    height: 52,
     borderRadius: radii.md,
     backgroundColor: colors.mist,
     borderWidth: 1,
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     color: colors.ink,
-    fontSize: 13
+    fontSize: 15
   },
   centered: {
     flex: 1,
@@ -239,15 +239,15 @@ const styles = StyleSheet.create({
     padding: spacing.lg
   },
   listContent: {
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.md
   },
   card: {
     backgroundColor: colors.white,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: colors.line,
     borderRadius: radii.lg,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: 6,
     ...shadows.sm
   },
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3
   },
   statusText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '700'
   }
 });

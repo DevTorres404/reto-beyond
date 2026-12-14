@@ -17,6 +17,7 @@ import {
   colors,
   getInitials,
   getOrderStatusStyle,
+  orderStatusLabels,
   radii,
   shadows,
   spacing,
@@ -152,7 +153,7 @@ export function OrderDetailScreen({
               style={[styles.badge, { backgroundColor: badgeStyle.bg }]}
             >
               <Text style={[styles.badgeText, { color: badgeStyle.text }]}>
-                {detail.status}
+                {orderStatusLabels[detail.status]}
               </Text>
             </View>
           </View>
@@ -297,7 +298,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mist
   },
   content: {
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.md
   },
   centered: {
@@ -318,10 +319,10 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.white,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: colors.line,
     borderRadius: radii.lg,
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.sm,
     ...shadows.sm
   },
@@ -464,7 +465,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.warning,
     borderRadius: radii.md,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: 4
   },
   blockedHead: {
@@ -503,7 +504,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.danger,
     borderRadius: radii.md,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: 2
   },
   conflictTitle: {

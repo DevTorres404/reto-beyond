@@ -3,12 +3,13 @@ import {
   ActivityIndicator,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View
 } from 'react-native';
-import { colors, radii, shadows, spacing, typography } from '../../components/theme';
+import { colors, orderStatusLabels, radii, shadows, spacing, typography } from '../../components/theme';
 import type { CreateDeliveryInput, DeliveryResult } from '../../repositories/types';
 
 const DELIVERY_RESULTS: readonly DeliveryResult[] = [
@@ -86,7 +87,7 @@ export function DeliveryConfirmationModal({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+        <ScrollView style={styles.sheetScroll} contentContainerStyle={styles.sheet} keyboardShouldPersistTaps="handled">
           <View style={styles.handle} />
           <Text style={styles.overline}>REGISTRO DE ENTREGA</Text>
           <Text style={styles.title}>Confirmar entrega · {orderNumber}</Text>
@@ -101,6 +102,8 @@ export function DeliveryConfirmationModal({
                   style={[styles.resultChip, isSelected && styles.resultChipSelected]}
                   onPress={() => setResult(option)}
                   accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected, disabled: isSubmitting }}
+                  disabled={isSubmitting}
                 >
                   <Text
                     style={[
@@ -108,7 +111,7 @@ export function DeliveryConfirmationModal({
                       isSelected && styles.resultChipTextSelected
                     ]}
                   >
-                    {option}
+                    {orderStatusLabels[option]}
                   </Text>
                 </Pressable>
               );
@@ -179,13 +182,19 @@ export function DeliveryConfirmationModal({
               )}
             </Pressable>
           </View>
-        </View>
+        </ScrollView>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  sheetScroll: {
+    maxHeight: '92%',
+    backgroundColor: colors.white,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl
+  },
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(20, 24, 31, 0.5)',
@@ -223,6 +232,8 @@ const styles = StyleSheet.create({
   },
   resultChip: {
     flex: 1,
+    minHeight: 48,
+    justifyContent: 'center',
     paddingVertical: spacing.sm,
     borderRadius: radii.md,
     borderWidth: 1,
@@ -235,7 +246,7 @@ const styles = StyleSheet.create({
     borderColor: colors.accent
   },
   resultChipText: {
-    fontSize: 10.5,
+    fontSize: 13,
     fontWeight: '700',
     color: colors.graphite
   },
@@ -251,7 +262,7 @@ const styles = StyleSheet.create({
     fontWeight: '600'
   },
   input: {
-    minHeight: 44,
+    minHeight: 52,
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.line,
@@ -259,7 +270,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     color: colors.ink,
-    fontSize: 13
+    fontSize: 15
   },
   notesInput: {
     minHeight: 72,

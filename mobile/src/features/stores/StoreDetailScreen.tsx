@@ -8,8 +8,9 @@ import {
   Text,
   View
 } from 'react-native';
-import { MapPinIcon, PhoneIcon } from '../../components/AppIcons';
+import { MapPinIcon, NavigationIcon, PhoneIcon } from '../../components/AppIcons';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
+import { openStoreInGoogleMaps } from '../../components/googleMapsLink';
 import {
   colors,
   getInitials,
@@ -133,6 +134,17 @@ export function StoreDetailScreen({
           {store.reference ? (
             <Text style={styles.reference}>{store.reference}</Text>
           ) : null}
+          <Pressable
+            testID="store-detail-open-maps"
+            style={styles.mapsButton}
+            onPress={() => {
+              void openStoreInGoogleMaps(store.name, store.address);
+            }}
+            accessibilityRole="button"
+          >
+            <NavigationIcon size={15} color={colors.ink} />
+            <Text style={styles.mapsButtonText}>Abrir en Google Maps</Text>
+          </Pressable>
         </View>
 
         <View style={styles.infoBlock}>
@@ -204,7 +216,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mist
   },
   content: {
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.lg
   },
   centered: {
@@ -225,10 +237,10 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.white,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: colors.line,
     borderRadius: radii.lg,
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.sm,
     ...shadows.sm
   },
@@ -297,7 +309,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7
   },
   callButtonText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: colors.white
   },
@@ -314,6 +326,22 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.graphite
   },
+  mapsButton: {
+    marginTop: spacing.xs,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: colors.mist,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md
+  },
+  mapsButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.ink
+  },
   section: {
     gap: spacing.sm
   },
@@ -326,7 +354,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radii.md,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: 4,
     ...shadows.sm
   },
@@ -345,7 +373,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '700'
   },
   orderMeta: {

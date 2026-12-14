@@ -223,7 +223,7 @@ describe('OrdersScreen and OrderDetailScreen (13.5, 13.6 / P05, P06)', () => {
           notes: 'Recibido conforme'
         })
       );
-      expect(screen.getByTestId('order-status-badge')).toHaveTextContent('ENTREGADO');
+      expect(screen.getByTestId('order-status-badge')).toHaveTextContent('Entregado');
     });
   });
 
@@ -244,13 +244,13 @@ describe('OrdersScreen and OrderDetailScreen (13.5, 13.6 / P05, P06)', () => {
       );
 
       expect(await screen.findByText('ORD-1001')).toBeTruthy();
-      expect(screen.getByTestId('order-status-badge')).toHaveTextContent('PENDIENTE');
+      expect(screen.getByTestId('order-status-badge')).toHaveTextContent('Pendiente');
       expect(screen.getByText(/Se requiere confirmación del servidor/i)).toBeTruthy();
 
       await fireEvent.press(screen.getByTestId('open-delivery-modal-button'));
       expect(screen.queryByTestId('submit-delivery-button')).toBeNull();
       expect(confirmDelivery).not.toHaveBeenCalled();
-      expect(screen.getByTestId('order-status-badge')).toHaveTextContent('PENDIENTE');
+      expect(screen.getByTestId('order-status-badge')).toHaveTextContent('Pendiente');
     }
   );
 
@@ -281,6 +281,6 @@ describe('OrdersScreen and OrderDetailScreen (13.5, 13.6 / P05, P06)', () => {
       expect(screen.getByText(/Se requiere confirmación del servidor/i)).toBeTruthy();
     });
 
-    expect(screen.getByTestId('order-status-badge')).toHaveTextContent('PENDIENTE');
+    expect(screen.getByTestId('order-status-badge')).toHaveTextContent('Pendiente');
   });
 });

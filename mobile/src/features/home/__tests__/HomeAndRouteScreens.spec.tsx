@@ -134,8 +134,8 @@ describe('HomeScreen and RouteScreen offline rendering (13.3 / P05)', () => {
 
     expect(screen.getByText('Tienda La Esquina')).toBeTruthy();
     expect(screen.getByText('Minimarket El Sol')).toBeTruthy();
-    expect(screen.getByText('VISITADA')).toBeTruthy();
-    expect(screen.getByText('PENDIENTE')).toBeTruthy();
+    expect(screen.getByText('Visitada')).toBeTruthy();
+    expect(screen.getByText('Pendiente')).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId('route-stop-store-store-2'));
     expect(onOpenStore).toHaveBeenCalledWith('store-2');

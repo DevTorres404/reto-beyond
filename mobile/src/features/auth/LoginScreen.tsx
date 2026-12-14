@@ -10,8 +10,9 @@ import {
   TextInput,
   View
 } from 'react-native';
-import { TruckIcon, WifiOffIcon } from '../../components/AppIcons';
-import { colors, radii, shadows, spacing, typography } from '../../components/theme';
+import { CheckIcon, MapPinIcon, WifiOffIcon } from '../../components/AppIcons';
+import { BrandLogo } from '../../components/BrandLogo';
+import { colors, radii, spacing, typography } from '../../components/theme';
 import type { LoginRequestDto } from '../../repositories/types';
 import { classifyLoginError, type LoginErrorKind } from '../../use-cases/auth/LoginAndBootstrapUseCase';
 
@@ -35,6 +36,7 @@ export function LoginScreen({
 }: LoginScreenProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(initialError);
 
@@ -75,18 +77,28 @@ export function LoginScreen({
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.brandBlock}>
-          <View style={styles.brandMark}>
-            <TruckIcon size={28} color={colors.white} />
+          <BrandLogo light />
+          <View style={styles.heroRow}>
+            <View style={styles.heroCopy}>
+              <Text style={styles.eyebrow}>CADA PARADA CUENTA</Text>
+              <Text style={styles.brandName}>Tu ruta.{ '\n' }Tu ritmo.</Text>
+              <Text style={styles.brandTagline}>Todo listo para tu próxima entrega.</Text>
+            </View>
+            <View style={styles.routeArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <View style={styles.routeLine} />
+              <View style={styles.artOrigin}><CheckIcon size={20} color={colors.ink} /></View>
+              <View style={styles.artDestination}><MapPinIcon size={25} color={colors.white} /></View>
+              <View style={styles.artWaypoint} />
+            </View>
           </View>
-          <Text style={styles.brandName}>RutaStock</Text>
-          <Text style={styles.brandTagline}>
-            Control de rutas y entregas para repartidores en campo con respaldo local offline-first.
-          </Text>
+          <View style={styles.heroFoot}><View style={styles.heroDot} /><Text style={styles.heroFootText}>Tu información viaja contigo</Text></View>
         </View>
 
         <View style={styles.form}>
+          <Text style={styles.formTitle}>Comienza tu jornada</Text>
+          <Text style={styles.formSubtitle}>Ingresa con tu cuenta de repartidor.</Text>
           <View style={styles.field}>
-            <Text style={styles.fieldLabel}>CORREO ELECTRÓNICO</Text>
+            <Text style={styles.fieldLabel}>Correo electrónico</Text>
             <TextInput
               testID="login-email-input"
               style={styles.input}
@@ -102,27 +114,34 @@ export function LoginScreen({
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
+              accessibilityLabel="Correo electrónico"
               editable={!isSubmitting}
             />
           </View>
 
           <View style={styles.field}>
-            <Text style={styles.fieldLabel}>CONTRASEÑA</Text>
-            <TextInput
-              testID="login-password-input"
-              style={styles.input}
-              value={password}
-              onChangeText={(value) => {
-                setPassword(value);
-                if (errorMessage) {
-                  setErrorMessage(null);
-                }
-              }}
-              placeholder="••••••••"
-              placeholderTextColor={colors.steel}
-              secureTextEntry
-              editable={!isSubmitting}
-            />
+            <Text style={styles.fieldLabel}>Contraseña</Text>
+            <View style={styles.passwordWrap}>
+              <TextInput
+                testID="login-password-input"
+                style={[styles.input, styles.passwordInput]}
+                value={password}
+                onChangeText={(value) => {
+                  setPassword(value);
+                  if (errorMessage) {
+                    setErrorMessage(null);
+                  }
+                }}
+                placeholder="••••••••"
+                placeholderTextColor={colors.steel}
+                secureTextEntry={!showPassword}
+                accessibilityLabel="Contraseña"
+                editable={!isSubmitting}
+              />
+              <Pressable accessibilityRole="button" accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} disabled={isSubmitting} onPress={() => setShowPassword((value) => !value)} style={styles.passwordToggle}>
+                <Text style={styles.passwordToggleText}>{showPassword ? 'Ocultar' : 'Mostrar'}</Text>
+              </Pressable>
+            </View>
           </View>
 
           {displayedError ? (
@@ -150,7 +169,7 @@ export function LoginScreen({
                 <Text style={styles.submitText}>Iniciando sesión...</Text>
               </View>
             ) : (
-              <Text style={styles.submitText}>Iniciar sesión</Text>
+              <Text style={styles.submitText}>Iniciar sesión  →</Text>
             )}
           </Pressable>
         </View>
@@ -161,14 +180,13 @@ export function LoginScreen({
               <WifiOffIcon size={16} color={colors.accent} />
             </View>
             <View style={styles.noticeContent}>
-              <Text style={styles.noticeTitle}>Sincronización inicial requerida</Text>
+              <Text style={styles.noticeTitle}>Conéctate para el primer ingreso</Text>
               <Text style={styles.noticeText}>
-                El primer ingreso requiere conexión con el servidor para descargar tu ruta, tiendas,
-                pedidos y catálogo en la base local SQLite.
+                Descargaremos tu ruta y pedidos para que puedas consultarlos después, incluso sin Internet.
               </Text>
             </View>
           </View>
-          <Text style={styles.versionText}>RutaStock v1.0 · Offline-First</Text>
+          <Text style={styles.versionText}>RUTASTOCK / EN MOVIMIENTO</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -176,60 +194,50 @@ export function LoginScreen({
 }
 
 const styles = StyleSheet.create({
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  heroCopy: { flex: 1 },
+  eyebrow: { ...typography.overline, color: colors.lime, marginBottom: spacing.md },
+  heroFoot: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.darkSurface },
+  heroDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.lime },
+  heroFootText: { ...typography.caption, color: colors.onDark },
+  routeArt: { width: 75, height: 156 },
+  routeLine: { position: 'absolute', top: 23, right: 12, height: 115, width: 46, borderColor: colors.onDark, borderWidth: 2, borderLeftWidth: 0, borderTopRightRadius: 32, borderBottomRightRadius: 32 },
+  artOrigin: { position: 'absolute', top: 0, left: 0, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-12deg' }] },
+  artDestination: { position: 'absolute', bottom: 0, left: 0, width: 52, height: 52, borderRadius: 18, backgroundColor: colors.accentBright, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '10deg' }] },
+  artWaypoint: { position: 'absolute', right: 5, top: 65, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.ink, borderWidth: 4, borderColor: colors.lime },
+  formTitle: { ...typography.h2, color: colors.ink },
+  formSubtitle: { ...typography.body, color: colors.steel, marginTop: -8, marginBottom: 4 },
+  passwordWrap: { flexDirection: 'row', alignItems: 'center', borderRadius: radii.md, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  passwordInput: { flex: 1, borderWidth: 0, minWidth: 0 },
+  passwordToggle: { minWidth: 76, minHeight: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
+  passwordToggleText: { ...typography.caption, color: colors.accent, fontWeight: '600' },
+
   root: {
-    flex: 1,
-    backgroundColor: colors.white
+    flex: 1, backgroundColor: colors.mist
   },
   scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xxl,
-    justifyContent: 'space-between',
-    gap: spacing.xl
+    flexGrow: 1, padding: spacing.xl, gap: spacing.xxl
   },
   brandBlock: {
-    gap: spacing.xs,
-    paddingTop: spacing.md
-  },
-  brandMark: {
-    width: 56,
-    height: 56,
-    borderRadius: radii.lg,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-    ...shadows.sm
+    gap: spacing.xxl, padding: spacing.xxl, backgroundColor: colors.ink, borderRadius: 28, overflow: 'hidden'
   },
   brandName: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: colors.ink,
-    letterSpacing: -0.6
+    fontSize: 42, lineHeight: 46, fontWeight: '700', color: colors.white, letterSpacing: -1.5
   },
   brandTagline: {
-    ...typography.body,
-    color: colors.steel
+    ...typography.caption, color: colors.onDark, marginTop: spacing.sm
   },
   form: {
-    gap: spacing.md
+    gap: spacing.lg, paddingHorizontal: spacing.xs
   },
   field: {
     gap: 6
   },
   fieldLabel: {
-    ...typography.overline,
-    color: colors.steel
+    ...typography.caption, fontWeight: '600', color: colors.ink
   },
   input: {
-    height: 46,
-    borderRadius: radii.md,
-    backgroundColor: colors.mist,
-    borderWidth: 1,
-    borderColor: colors.line,
-    paddingHorizontal: spacing.md,
-    color: colors.ink,
-    fontSize: 13
+    minHeight: 56, borderRadius: radii.md, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, paddingHorizontal: spacing.lg, color: colors.ink, fontSize: 16
   },
   errorBox: {
     backgroundColor: colors.dangerSoft,
@@ -244,14 +252,7 @@ const styles = StyleSheet.create({
     fontWeight: '600'
   },
   submitButton: {
-    marginTop: spacing.xs,
-    minHeight: 48,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-    ...shadows.sm
+    marginTop: spacing.xs, minHeight: 56, borderRadius: radii.md, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', padding: spacing.lg
   },
   submitButtonDisabled: {
     opacity: 0.75
@@ -270,14 +271,7 @@ const styles = StyleSheet.create({
     gap: spacing.md
   },
   notice: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    backgroundColor: colors.mist,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.lg,
-    padding: spacing.md
+    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, paddingHorizontal: spacing.sm
   },
   noticeIcon: {
     width: 32,
