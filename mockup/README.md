@@ -1,6 +1,6 @@
 # RutaStock — Mockup UI
 
-Réplica visual de una app móvil **offline-first** para repartidores de una
+Prototipo visual con identidad propia de una app móvil **offline-first** para repartidores de una
 distribuidora minorista. El prototipo incluye seis pantallas navegables,
 construidas con HTML, CSS y JavaScript sin frameworks, sin build y sin recursos
 externos: funciona por completo con `file://`.
@@ -28,7 +28,7 @@ la app muestra el acceso (`#login`).
 2. El tablero muestra las seis pantallas en marcos de 390 × 844 con iframes
    interactivos.
 3. Para recorrer el flujo completo, abre `app.html` o usa el enlace
-   «Abrir app interactiva» del tablero.
+   «Explorar la experiencia» del tablero.
 
 No hace falta servidor, npm ni conexión a internet.
 
@@ -36,11 +36,11 @@ No hace falta servidor, npm ni conexión a internet.
 
 Tokens definidos como variables CSS en `styles.css`:
 
-- Tinta `#14181F`, grafito `#3A3F49`, acero `#6B7280`.
-- Fondo niebla `#F4F5F7`, línea `#E5E7EB`, blanco `#FFFFFF`.
-- Acento naranja `#F2683C`, acento suave `#FEEDE7`.
+- Tinta `#192824`, grafito `#43534D`, acero `#6C7771`.
+- Fondo cálido `#F6F5F1`, línea `#E7E9E2`, blanco `#FFFFFF`.
+- Acciones `#C94320`, marca `#EA5429`, acento suave `#FFF0E8`; progreso lima `#D9F28B`.
 - Éxito `#12805C` / `#E7F5EF`; advertencia `#B45309` / `#FEF3C7`.
-- Radios 8 / 12 / 16 / 24; marco del teléfono 40.
+- Radios 8 / 14 / 20 / 24; marco del teléfono 40.
 - Sombras `0 4px 12px rgba(16,24,40,.06)` y `0 12px 30px rgba(16,24,40,.10)`.
 - Tipografía: `Inter, "Segoe UI", system-ui, -apple-system, sans-serif`.
   Base 13 px, títulos 17–22 px, etiquetas 10–11 px en mayúsculas con
@@ -56,8 +56,16 @@ Tokens definidos como variables CSS en `styles.css`:
 - `templates/` — plantillas descargadas de GitHub como referencia visual
   (ver `templates/README.md`).
 
-## Crédito
+## Identidad y alcance
 
-Inspirado en el template "Real Logistics Mobile App UI" (Figma Community, Logistics App Case Study). No se descargó el archivo original: esta es una réplica HTML construida para el proyecto RutaStock.
+El logo se comparte con la aplicación móvil desde `../mobile/assets/brand/logo.svg`. La guía de marca y los PNG para Android están en esa misma carpeta. La especificación, decisiones y evidencia del rediseño están en `../openspec/changes/rutastock-visual-identity/`.
+
+El tablero es una demostración con datos ficticios y conserva seis pantallas. La aplicación nativa en `mobile/` tiene cuatro pestañas (Inicio, Mi ruta, Pedidos y Más), persistencia real y confirmación remota; no se debe asumir que las interacciones de este prototipo implementan esos servicios.
+
+La comprobación de rutas y recursos locales se realizó mediante análisis estático y un arnés JavaScript aislado. La revisión visual en navegador y dispositivo queda pendiente; consultar `tasks.md` del cambio para los límites de validación.
+
+## Referencia histórica
+
+El prototipo inicial estuvo inspirado en el template "Real Logistics Mobile App UI" (Figma Community, Logistics App Case Study). No se descargó el archivo original: la versión actual incorpora la nueva identidad propia de RutaStock.
 
 Referencia: https://www.figma.com/community/file/fLTp9qUKMI3tgdwe5alwxZ

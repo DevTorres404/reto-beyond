@@ -4,7 +4,8 @@ schema: spec-driven
 strict_tdd: true
 
 context: |
-  Proyecto: RutaStock (Reto Beyond The Browser) — estado greenfield (solo especificación en CONTEXT.md y Reto_Beyond_The_Browser.md; sin código, package.json ni test runner inicializados).
+  Identidad visual: rediseño de marca, login, inicio y navegación móvil documentado en openspec/changes/rutastock-visual-identity/; recursos locales en mobile/assets/brand/ y componente BrandLogo compartido. Barra inferior: Inicio, Mi ruta, Pedidos y Más.
+  Proyecto: RutaStock (Reto Beyond The Browser) — monorrepositorio con aplicación en mobile/, API en backend/ y prototipo independiente en mockup/; CONTEXT.md y Reto_Beyond_The_Browser.md definen el producto y el reto.
   Dominio: Plataforma de distribución y entrega de productos a tiendas minoristas centrada en el rol Repartidor (RF01-RF12, RNF01-RNF11, pruebas P01-P10).
   Frontend móvil propuesto (mobile/): React Native + Expo + TypeScript, Expo Router o React Navigation, SQLite (persistencia local), Expo SecureStore (sesión) y compilación APK autónoma (EAS Build / Android).
   Backend propuesto (backend/): NestJS + TypeScript + Prisma ORM + PostgreSQL, API REST HTTPS documentada con OpenAPI/Swagger.

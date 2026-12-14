@@ -9,8 +9,16 @@ export function BrandLogo({ size = 42, light = false, wordmark = true }: {
 }) {
   return (
     <View style={styles.row} accessible accessibilityRole="image" accessibilityLabel="RutaStock">
-      <Image source={require('../../assets/brand/logo.png')} style={{ width: size, height: size }} resizeMode="contain" />
-      {wordmark ? <Text style={[styles.name, { color: light ? colors.white : colors.ink }]}>ruta<Text style={styles.heavy}>stock</Text><Text style={styles.dot}>.</Text></Text> : null}
+      <Image
+        source={require('../../assets/brand/logo.png')}
+        style={{ width: size, height: size }}
+        resizeMode="contain"
+      />
+      {wordmark ? (
+        <Text style={[styles.name, { color: light ? colors.white : colors.ink }]}>
+          ruta<Text style={styles.heavy}>stock</Text><Text style={styles.dot}>.</Text>
+        </Text>
+      ) : null}
     </View>
   );
 }

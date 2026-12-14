@@ -24,9 +24,20 @@ export function MoreScreen({ onNavigate }: { onNavigate: (target: MoreDestinatio
       <Text style={styles.section}>Herramientas de trabajo</Text>
       <View style={styles.list}>
         {destinations.map(({ id, title, description, icon: Icon }) => (
-          <Pressable key={id} testID={`more-nav-${id}`} onPress={() => onNavigate(id)} accessibilityRole="button" style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
-            <View style={styles.icon}><Icon size={22} color={colors.accent} /></View>
-            <View style={styles.itemText}><Text style={styles.itemTitle}>{title}</Text><Text style={styles.subtitle}>{description}</Text></View>
+          <Pressable
+            key={id}
+            testID={`more-nav-${id}`}
+            onPress={() => onNavigate(id)}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+          >
+            <View style={styles.icon}>
+              <Icon size={22} color={colors.accent} />
+            </View>
+            <View style={styles.itemText}>
+              <Text style={styles.itemTitle}>{title}</Text>
+              <Text style={styles.subtitle}>{description}</Text>
+            </View>
             <ChevronRightIcon size={18} color={colors.steel} />
           </Pressable>
         ))}

@@ -125,19 +125,21 @@
 
         <div class="screen-scroll login">
           <div class="login-brand">
-            <span class="brand-mark" aria-hidden="true">
-              <svg class="icon"><use href="#i-truck"/></svg>
-            </span>
-            <h1 class="brand-name" id="login-title">RutaStock</h1>
-            <p class="brand-tagline">Control de rutas y entregas para repartidores en campo.</p>
+            <div class="brand-lockup"><img src="../mobile/assets/brand/logo.svg" width="42" height="42" alt=""><span>ruta<strong>stock</strong><b>.</b></span></div>
+            <p class="brand-eyebrow">CADA PARADA CUENTA</p>
+            <h1 class="brand-name" id="login-title">Tu ruta.<br>Tu ritmo.</h1>
+            <p class="brand-tagline">Todo listo para tu próxima entrega.</p>
+            <svg class="login-route-art" viewBox="0 0 100 160" aria-hidden="true"><path d="M24 20h26q28 0 28 28v46q0 30-30 30H24" fill="none" stroke="#c3d2c8" stroke-width="2"/><circle cx="24" cy="20" r="18" fill="#d9f28b"/><path d="m16 20 6 6 10-12" fill="none" stroke="#192824" stroke-width="3"/><circle cx="78" cy="70" r="7" fill="#d9f28b"/><rect x="4" y="104" width="44" height="44" rx="15" fill="#ea5429"/><path d="M26 136q-9-10-9-15a9 9 0 0 1 18 0q0 5-9 15z" fill="none" stroke="white" stroke-width="2"/></svg>
+            <p class="hero-caption"><span></span> Tu información viaja contigo</p>
           </div>
 
           <form class="login-form" id="login-form">
+            <div class="form-intro"><h2>Comienza tu jornada</h2><p>Ingresa con tu cuenta de repartidor.</p></div>
             <div class="field">
               <label class="field-label" for="email">Correo electrónico</label>
               <div class="input-wrap">
                 <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
-                <input class="input" id="email" name="email" type="email" autocomplete="username" value="carlos.mendez@rutastock.ec" required>
+                <input class="input" id="email" name="email" type="email" autocomplete="username" value="repartidor@ejemplo.test" required>
               </div>
             </div>
             <div class="field">
@@ -148,7 +150,7 @@
               </div>
             </div>
             <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
-            <button class="link-subtle" type="button">¿Olvidaste tu contraseña?</button>
+            <span class="demo-caption">Vista de demostración · Datos de ejemplo</span>
           </form>
 
           <div class="login-foot">
@@ -156,7 +158,7 @@
               <span class="notice-icon" aria-hidden="true">
                 <svg class="icon icon-sm"><use href="#i-cloud"/></svg>
               </span>
-              <p>Modo offline disponible. Tu ruta se descarga al iniciar sesión.</p>
+              <p>Conéctate para el primer ingreso. Después podrás consultar tu ruta descargada sin Internet.</p>
             </div>
             <p class="app-version">v1.0 · UPSE</p>
           </div>
@@ -177,11 +179,40 @@
         <div class="screen-scroll">
           <header class="home-head">
             <div>
-              <p class="overline">Zona Norte · Turno mañana</p>
-              <h1 id="home-title">Mi ruta de hoy</h1>
+              <p class="overline">QUÉ BUENO VERTE EN RUTA</p>
+              <h1 id="home-title">Buen día, Carlos<span class="greeting-dot">.</span></h1>
             </div>
             <span class="sync-pill"><span class="sync-dot" aria-hidden="true"></span>Sincronizado 08:12</span>
           </header>
+
+          <article class="route-hero" aria-label="Progreso de la ruta de demostración">
+            <div class="route-hero-top"><span>ZONA NORTE / TURNO MAÑANA</span><span class="route-live">En curso</span></div>
+            <h2>Tu recorrido de hoy</h2>
+            <div class="route-hero-metrics"><p><strong>5</strong> de 12 paradas</p><span>42<span>%</span></span></div>
+            <div class="route-hero-progress" role="progressbar" aria-label="Paradas visitadas" aria-valuemin="0" aria-valuemax="12" aria-valuenow="5"><span></span></div>
+            <p class="route-hero-foot">Cada visita te acerca a tu meta.</p>
+          </article>
+
+          <article class="next-stop" aria-labelledby="next-title">
+            <div class="next-head">
+              <p class="overline">Próxima parada</p>
+              <span class="badge badge-accent">Parada 02</span>
+            </div>
+            <div class="next-body">
+              <span class="avatar" aria-hidden="true">DR</span>
+              <div>
+                <h2 class="next-client" id="next-title">Tienda Doña Rosa</h2>
+                <p class="next-address">
+                  <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+                  Calle Quilca 230, sector Norte
+                </p>
+              </div>
+            </div>
+            <div class="next-foot">
+              <a class="btn btn-primary" href="#order">Ver pedido <span aria-hidden="true">→</span></a>
+              <a class="next-link" href="#track">Ver en mapa</a>
+            </div>
+          </article>
 
           <div class="kpi-grid">
             <article class="kpi">
@@ -200,27 +231,6 @@
               <span class="kpi-label">Pendientes</span>
             </article>
           </div>
-
-          <article class="next-stop" aria-labelledby="next-title">
-            <div class="next-head">
-              <p class="overline">Próxima parada</p>
-              <span class="badge badge-accent">12 min</span>
-            </div>
-            <div class="next-body">
-              <span class="avatar" aria-hidden="true">ML</span>
-              <div>
-                <h2 class="next-client" id="next-title">Minimarket La Esquina</h2>
-                <p class="next-address">
-                  <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
-                  Av. 9 de Octubre 1420, sector Norte
-                </p>
-              </div>
-            </div>
-            <div class="next-foot">
-              <span>Llegada estimada <strong>08:24</strong></span>
-              <a class="next-link" href="#track">Ver en mapa</a>
-            </div>
-          </article>
 
           <div class="list-head">
             <h2 class="section-title">Paradas de hoy</h2>
