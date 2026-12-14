@@ -7,13 +7,21 @@ import {
   Text,
   View
 } from 'react-native';
+import { SyncIcon, TruckIcon } from '../../components/AppIcons';
 import { ConnectivityBanner } from '../../components/ConnectivityBanner';
 import { LastSyncBadge } from '../../components/LastSyncBadge';
 import {
   resolveOperationVisualState,
   SyncStatusBadge
 } from '../../components/SyncStatusBadge';
-import { colors, radii, spacing, typography } from '../../components/theme';
+import {
+  colors,
+  getInitials,
+  radii,
+  shadows,
+  spacing,
+  typography
+} from '../../components/theme';
 import type { ConnectivitySnapshot } from '../../sync/ConnectivityAndSyncManager';
 import type { FullSyncResult } from '../../sync/FullSyncService';
 import type { PendingOperation } from '../../sync/PendingOperationQueue';
@@ -25,6 +33,8 @@ export interface SyncScreenProps {
   onManualSync: (userId: string) => Promise<FullSyncResult | null>;
   onLogout: () => Promise<void>;
   listPendingOperations?: (userId: string) => Promise<PendingOperation[]>;
+  driverName?: string | null;
+  driverRole?: string | null;
 }
 
 export function SyncScreen({
@@ -33,7 +43,9 @@ export function SyncScreen({
   lastSyncAt,
   onManualSync,
   onLogout,
-  listPendingOperations
+  listPendingOperations,
+  driverName = null,
+  driverRole = null
 }: SyncScreenProps) {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -95,6 +107,23 @@ export function SyncScreen({
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
       <Text style={styles.screenTitle}>Sincronización y configuración</Text>
 
+      {/* Driver profile summary card */}
+      <View style={styles.profileCard}>
+        <View style={styles.profileAvatar}>
+          {driverName ? (
+            <Text style={styles.profileAvatarText}>{getInitials(driverName)}</Text>
+          ) : (
+            <TruckIcon size={20} color={colors.accent} />
+          )}
+        </View>
+        <View style={styles.profileInfo}>
+          <Text style={styles.profileName}>{driverName ?? 'Sesión activa'}</Text>
+          <Text style={styles.profileMeta}>
+            {driverRole ?? 'REPARTIDOR'} · Almacenamiento local SQLite
+          </Text>
+        </View>
+      </View>
+
       <ConnectivityBanner
         state={isSyncing ? 'SYNCING' : connectivity.state}
         lastError={syncError ?? connectivity.lastError}
@@ -103,54 +132,57 @@ export function SyncScreen({
         }}
       />
 
+      {/* Diagnostic cards */}
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>ESTADO DE CONECTIVIDAD</Text>
 
-        <View style={styles.statusRow}>
-          <Text style={styles.statusLabel}>Red del dispositivo</Text>
-          <View
-            testID="sync-network-status"
-            style={[
-              styles.statusPill,
-              {
-                backgroundColor: connectivity.hasNetwork
-                  ? colors.successSoft
-                  : colors.warningSoft
-              }
-            ]}
-          >
-            <Text
+        <View style={styles.diagnosticsGrid}>
+          <View style={styles.diagnosticTile}>
+            <Text style={styles.diagnosticLabel}>Red del dispositivo</Text>
+            <View
+              testID="sync-network-status"
               style={[
-                styles.statusPillText,
-                { color: connectivity.hasNetwork ? colors.success : colors.warning }
+                styles.statusPill,
+                {
+                  backgroundColor: connectivity.hasNetwork
+                    ? colors.successSoft
+                    : colors.warningSoft
+                }
               ]}
             >
-              {connectivity.hasNetwork ? 'Conectada' : 'Sin conexión'}
-            </Text>
+              <Text
+                style={[
+                  styles.statusPillText,
+                  { color: connectivity.hasNetwork ? colors.success : colors.warning }
+                ]}
+              >
+                {connectivity.hasNetwork ? 'Conectada' : 'Sin conexión'}
+              </Text>
+            </View>
           </View>
-        </View>
 
-        <View style={styles.statusRow}>
-          <Text style={styles.statusLabel}>Servidor /api/health</Text>
-          <View
-            testID="sync-backend-status"
-            style={[
-              styles.statusPill,
-              {
-                backgroundColor: connectivity.isBackendAvailable
-                  ? colors.successSoft
-                  : colors.dangerSoft
-              }
-            ]}
-          >
-            <Text
+          <View style={styles.diagnosticTile}>
+            <Text style={styles.diagnosticLabel}>Servidor /api/health</Text>
+            <View
+              testID="sync-backend-status"
               style={[
-                styles.statusPillText,
-                { color: connectivity.isBackendAvailable ? colors.success : colors.danger }
+                styles.statusPill,
+                {
+                  backgroundColor: connectivity.isBackendAvailable
+                    ? colors.successSoft
+                    : colors.dangerSoft
+                }
               ]}
             >
-              {connectivity.isBackendAvailable ? 'Disponible' : 'No disponible'}
-            </Text>
+              <Text
+                style={[
+                  styles.statusPillText,
+                  { color: connectivity.isBackendAvailable ? colors.success : colors.danger }
+                ]}
+              >
+                {connectivity.isBackendAvailable ? 'Disponible' : 'No disponible'}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -212,7 +244,10 @@ export function SyncScreen({
           {isSyncing ? (
             <ActivityIndicator size="small" color={colors.white} />
           ) : (
-            <Text style={styles.primaryButtonText}>Actualizar ahora</Text>
+            <View style={styles.buttonRow}>
+              <SyncIcon size={16} color={colors.white} />
+              <Text style={styles.primaryButtonText}>Actualizar ahora</Text>
+            </View>
           )}
         </Pressable>
 
@@ -249,23 +284,73 @@ const styles = StyleSheet.create({
     ...typography.h1,
     color: colors.ink
   },
+  profileCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    ...shadows.sm
+  },
+  profileAvatar: {
+    width: 42,
+    height: 42,
+    borderRadius: radii.md,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  profileAvatarText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: colors.accent
+  },
+  profileInfo: {
+    flex: 1,
+    gap: 2
+  },
+  profileName: {
+    ...typography.h3,
+    color: colors.ink
+  },
+  profileMeta: {
+    ...typography.caption,
+    color: colors.steel
+  },
   card: {
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radii.lg,
     padding: spacing.lg,
-    gap: spacing.md
+    gap: spacing.md,
+    ...shadows.sm
   },
   sectionTitle: {
     ...typography.overline,
     color: colors.steel
   },
-  statusRow: {
+  diagnosticsGrid: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     gap: spacing.sm
+  },
+  diagnosticTile: {
+    flex: 1,
+    backgroundColor: colors.mist,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    gap: spacing.xs + 2,
+    alignItems: 'flex-start'
+  },
+  diagnosticLabel: {
+    ...typography.caption,
+    color: colors.graphite,
+    fontWeight: '600'
   },
   statusLabel: {
     ...typography.body,
@@ -328,13 +413,19 @@ const styles = StyleSheet.create({
   actionsCard: {
     gap: spacing.sm
   },
+  buttonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm
+  },
   primaryButton: {
     minHeight: 48,
     borderRadius: radii.md,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg
+    paddingHorizontal: spacing.lg,
+    ...shadows.sm
   },
   primaryButtonText: {
     ...typography.h3,

@@ -1,11 +1,13 @@
 import React, { useCallback } from 'react';
 import { useRouter } from 'expo-router';
+import { useFocusRefreshVersion } from '../../../src/components/useFocusRefresh';
 import { HomeScreen, type HomeQuickNavTarget } from '../../../src/features/home/HomeScreen';
 import { useApp } from '../../../src/use-cases/AppProvider';
 
 export default function HomeTabRoute() {
-  const { session, container } = useApp();
+  const { session, container, connectivity } = useApp();
   const router = useRouter();
+  const focusVersion = useFocusRefreshVersion();
 
   const loadSummary = useCallback(
     async (userId: string) => {
@@ -40,15 +42,27 @@ export default function HomeTabRoute() {
     [router]
   );
 
+  const handleOpenOrder = useCallback(
+    (orderId: string) => {
+      router.push(`/(app)/orders/${orderId}` as never);
+    },
+    [router]
+  );
+
   if (!session) {
     return null;
   }
+
+  const lastSyncAt = connectivity.lastSyncAt ?? session.lastSyncAt ?? null;
 
   return (
     <HomeScreen
       userId={session.userId}
       loadSummary={loadSummary}
       onNavigate={handleNavigate}
+      onOpenOrder={handleOpenOrder}
+      lastSyncAt={lastSyncAt}
+      focusVersion={focusVersion}
     />
   );
 }

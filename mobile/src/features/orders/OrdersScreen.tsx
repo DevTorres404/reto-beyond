@@ -8,12 +8,22 @@ import {
   Text,
   View
 } from 'react-native';
+import { ClockIcon } from '../../components/AppIcons';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
 import {
   resolveOrderSyncVisualState,
   SyncStatusBadge
 } from '../../components/SyncStatusBadge';
-import { colors, radii, spacing, typography } from '../../components/theme';
+import {
+  colors,
+  getInitials,
+  getOrderStatusStyle,
+  radii,
+  shadows,
+  spacing,
+  typography
+} from '../../components/theme';
+import { useRefreshOnSyncOrFocus } from '../../components/useFocusRefresh';
 import type { OrderRecord, OrderStatus } from '../../repositories/types';
 import type { PendingOperation } from '../../sync/PendingOperationQueue';
 
@@ -27,25 +37,22 @@ const ORDER_FILTERS: readonly OrderStatusFilter[] = [
   'INCIDENCIA'
 ];
 
-const ORDER_STATUS_COLORS: Record<OrderStatus, { bg: string; text: string }> = {
-  PENDIENTE: { bg: colors.accentSoft, text: colors.accent },
-  ENTREGADO: { bg: colors.successSoft, text: colors.success },
-  NO_ENTREGADO: { bg: colors.warningSoft, text: colors.warning },
-  INCIDENCIA: { bg: colors.dangerSoft, text: colors.danger }
-};
-
 export interface OrdersScreenProps {
   userId: string;
   listOrders: (userId: string, status?: OrderStatus | 'TODOS') => Promise<OrderRecord[]>;
   listPendingOperations?: (userId: string) => Promise<PendingOperation[]>;
   onSelectOrder: (orderId: string) => void;
+  lastSyncAt?: string | null;
+  focusVersion?: number;
 }
 
 export function OrdersScreen({
   userId,
   listOrders,
   listPendingOperations,
-  onSelectOrder
+  onSelectOrder,
+  lastSyncAt = null,
+  focusVersion = 0
 }: OrdersScreenProps) {
   const [selectedFilter, setSelectedFilter] = useState<OrderStatusFilter>('TODOS');
   const [orders, setOrders] = useState<OrderRecord[]>([]);
@@ -77,6 +84,12 @@ export function OrdersScreen({
     void loadOrders(selectedFilter);
   }, [loadOrders, selectedFilter]);
 
+  const reloadCurrentFilter = useCallback(() => {
+    void loadOrders(selectedFilter);
+  }, [loadOrders, selectedFilter]);
+
+  useRefreshOnSyncOrFocus(reloadCurrentFilter, lastSyncAt, focusVersion);
+
   const pendingCount = pendingOps.filter(
     (op) => op.status === 'PENDIENTE' || op.status === 'ENVIANDO' || op.status === 'ERROR'
   ).length;
@@ -84,7 +97,7 @@ export function OrdersScreen({
   const showSyncBadges = Boolean(listPendingOperations);
 
   const renderOrder = ({ item }: { item: OrderRecord }) => {
-    const badgeStyle = ORDER_STATUS_COLORS[item.status];
+    const badgeStyle = getOrderStatusStyle(item.status);
     const orderOps = pendingOps.filter((op) => op.entityId === item.id);
     const shouldShowSyncBadge = showSyncBadges || item.syncOrigin === 'LOCAL_PENDING';
 
@@ -95,21 +108,35 @@ export function OrdersScreen({
         onPress={() => onSelectOrder(item.id)}
         accessibilityRole="button"
       >
-        <View style={styles.cardHead}>
-          <Text style={styles.orderNumber}>{item.orderNumber}</Text>
-          <View style={[styles.badge, { backgroundColor: badgeStyle.bg }]}>
-            <Text style={[styles.badgeText, { color: badgeStyle.text }]}>{item.status}</Text>
+        <View style={styles.cardTopRow}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{getInitials(item.storeName)}</Text>
+          </View>
+          <View style={styles.cardMain}>
+            <View style={styles.cardHead}>
+              <Text style={styles.orderNumber}>{item.orderNumber}</Text>
+              <View style={[styles.badge, { backgroundColor: badgeStyle.bg }]}>
+                <Text style={[styles.badgeText, { color: badgeStyle.text }]}>{item.status}</Text>
+              </View>
+            </View>
+            <Text style={styles.storeName} numberOfLines={1}>
+              {item.storeName}
+            </Text>
           </View>
         </View>
-        <Text style={styles.storeName}>{item.storeName}</Text>
+
         {shouldShowSyncBadge ? (
           <SyncStatusBadge
             testID={`order-sync-badge-${item.id}`}
             state={resolveOrderSyncVisualState(item.syncOrigin, orderOps)}
           />
         ) : null}
+
         <View style={styles.metaRow}>
-          <Text style={styles.metaText}>Fecha: {item.scheduledDate}</Text>
+          <View style={styles.dateRow}>
+            <ClockIcon size={12} color={colors.steel} />
+            <Text style={styles.metaText}>Fecha: {item.scheduledDate}</Text>
+          </View>
           <Text style={styles.totalText}>${item.totalAmount.toFixed(2)}</Text>
         </View>
       </Pressable>
@@ -119,7 +146,10 @@ export function OrdersScreen({
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Text style={styles.screenTitle}>Pedidos</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.screenTitle}>Pedidos</Text>
+          <Text style={styles.countText}>{orders.length} asignados</Text>
+        </View>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -205,9 +235,19 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
     gap: spacing.sm
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between'
+  },
   screenTitle: {
     ...typography.h1,
     color: colors.ink
+  },
+  countText: {
+    ...typography.caption,
+    color: colors.steel,
+    fontWeight: '600'
   },
   filtersRow: {
     flexDirection: 'row',
@@ -219,11 +259,11 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.mist
+    backgroundColor: colors.white
   },
   filterChipActive: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent
+    backgroundColor: colors.ink,
+    borderColor: colors.ink
   },
   filterChipText: {
     fontSize: 11,
@@ -256,7 +296,30 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radii.lg,
     padding: spacing.md,
-    gap: 6
+    gap: spacing.sm,
+    ...shadows.sm
+  },
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm
+  },
+  avatar: {
+    width: 38,
+    height: 38,
+    borderRadius: radii.md,
+    backgroundColor: colors.mist,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  avatarText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: colors.graphite
+  },
+  cardMain: {
+    flex: 1,
+    gap: 2
   },
   cardHead: {
     flexDirection: 'row',
@@ -285,14 +348,23 @@ const styles = StyleSheet.create({
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    paddingTop: spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: colors.mist
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5
   },
   metaText: {
     ...typography.caption,
     color: colors.steel
   },
   totalText: {
-    ...typography.h3,
+    fontSize: 15,
+    fontWeight: '800',
     color: colors.ink
   },
   queueTray: {

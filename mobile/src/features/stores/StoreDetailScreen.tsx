@@ -1,15 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View
 } from 'react-native';
+import { MapPinIcon, PhoneIcon } from '../../components/AppIcons';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
-import { colors, radii, spacing, typography } from '../../components/theme';
-import type { OrderStatus } from '../../repositories/types';
+import {
+  colors,
+  getInitials,
+  getOrderStatusStyle,
+  radii,
+  shadows,
+  spacing,
+  typography
+} from '../../components/theme';
 import type { StoreDetailView } from '../../use-cases/stores/GetStoreDetailUseCase';
 
 export interface StoreDetailScreenProps {
@@ -18,13 +27,6 @@ export interface StoreDetailScreenProps {
   loadStoreDetail: (userId: string, storeId: string) => Promise<StoreDetailView | null>;
   onOpenOrder: (orderId: string) => void;
 }
-
-const ORDER_STATUS_COLORS: Record<OrderStatus, { bg: string; text: string }> = {
-  PENDIENTE: { bg: colors.accentSoft, text: colors.accent },
-  ENTREGADO: { bg: colors.successSoft, text: colors.success },
-  NO_ENTREGADO: { bg: colors.warningSoft, text: colors.warning },
-  INCIDENCIA: { bg: colors.dangerSoft, text: colors.danger }
-};
 
 export function StoreDetailScreen({
   userId,
@@ -89,17 +91,45 @@ export function StoreDetailScreen({
   }
 
   const { store, orders } = detail;
+  const sanitizedPhone = store.contactPhone.replace(/[^\d+]/g, '');
+
+  const handleCallContact = async () => {
+    if (!sanitizedPhone) {
+      return;
+    }
+    const telUrl = `tel:${sanitizedPhone}`;
+    try {
+      const supported = await Linking.canOpenURL(telUrl);
+      if (supported) {
+        await Linking.openURL(telUrl);
+      }
+    } catch {
+      // Gracefully ignore when device/emulator has no dialer handler
+    }
+  };
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.content}>
       <View style={styles.card}>
-        <Text style={styles.overline}>{store.code}</Text>
-        <Text style={styles.title}>{store.name}</Text>
-        <Text style={styles.meta}>Zona: {store.zone} · Estado: {store.status}</Text>
+        <View style={styles.headerRow}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{getInitials(store.name)}</Text>
+          </View>
+          <View style={styles.headerText}>
+            <Text style={styles.overline}>{store.code}</Text>
+            <Text style={styles.title}>{store.name}</Text>
+            <Text style={styles.meta}>Zona: {store.zone} · Estado: {store.status}</Text>
+          </View>
+        </View>
+
+        <View style={styles.divider} />
 
         <View style={styles.infoBlock}>
           <Text style={styles.label}>DIRECCIÓN</Text>
-          <Text style={styles.value}>{store.address}</Text>
+          <View style={styles.inlineRow}>
+            <MapPinIcon size={15} color={colors.accent} />
+            <Text style={styles.value}>{store.address}</Text>
+          </View>
           {store.reference ? (
             <Text style={styles.reference}>{store.reference}</Text>
           ) : null}
@@ -108,7 +138,25 @@ export function StoreDetailScreen({
         <View style={styles.infoBlock}>
           <Text style={styles.label}>CONTACTO</Text>
           <Text style={styles.value}>{store.contactName}</Text>
-          <Text style={styles.value}>{store.contactPhone}</Text>
+          <View style={styles.contactRow}>
+            <View style={styles.inlineRow}>
+              <PhoneIcon size={14} color={colors.steel} />
+              <Text style={styles.value}>{store.contactPhone}</Text>
+            </View>
+            {sanitizedPhone ? (
+              <Pressable
+                testID="store-call-button"
+                style={styles.callButton}
+                onPress={() => {
+                  void handleCallContact();
+                }}
+                accessibilityRole="button"
+              >
+                <PhoneIcon size={13} color={colors.white} />
+                <Text style={styles.callButtonText}>Llamar</Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
       </View>
 
@@ -121,7 +169,7 @@ export function StoreDetailScreen({
           />
         ) : (
           orders.map((order) => {
-            const badgeStyle = ORDER_STATUS_COLORS[order.status];
+            const badgeStyle = getOrderStatusStyle(order.status);
             return (
               <Pressable
                 key={order.id}
@@ -181,7 +229,30 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radii.lg,
     padding: spacing.lg,
-    gap: spacing.sm
+    gap: spacing.sm,
+    ...shadows.sm
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md
+  },
+  avatar: {
+    width: 46,
+    height: 46,
+    borderRadius: radii.md,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  avatarText: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: colors.accent
+  },
+  headerText: {
+    flex: 1,
+    gap: 2
   },
   overline: {
     ...typography.overline,
@@ -195,9 +266,40 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.steel
   },
+  divider: {
+    height: 1,
+    backgroundColor: colors.line,
+    marginVertical: spacing.xs
+  },
   infoBlock: {
-    marginTop: spacing.xs,
-    gap: 2
+    gap: 4
+  },
+  inlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flex: 1
+  },
+  contactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginTop: 2
+  },
+  callButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.accent,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7
+  },
+  callButtonText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.white
   },
   label: {
     ...typography.overline,
@@ -205,7 +307,8 @@ const styles = StyleSheet.create({
   },
   value: {
     ...typography.body,
-    color: colors.ink
+    color: colors.ink,
+    flexShrink: 1
   },
   reference: {
     ...typography.caption,
@@ -224,7 +327,8 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radii.md,
     padding: spacing.md,
-    gap: 4
+    gap: 4,
+    ...shadows.sm
   },
   orderHead: {
     flexDirection: 'row',

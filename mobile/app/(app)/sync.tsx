@@ -37,6 +37,7 @@ export default function SyncRoute() {
       lastSyncAt={session.lastSyncAt}
       onManualSync={handleManualSync}
       onLogout={handleLogout}
+      driverRole={session.role}
       listPendingOperations={
         container?.isOfflineWriteQueueEnabled ? listPendingOperations : undefined
       }

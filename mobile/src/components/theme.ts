@@ -1,3 +1,6 @@
+import { Platform, type ViewStyle } from 'react-native';
+import type { OrderStatus, VisitStatus } from '../repositories/types';
+
 /**
  * Shared visual tokens derived from mockup/styles.css for RutaStock mobile screens.
  */
@@ -76,3 +79,98 @@ export const typography = {
     letterSpacing: 0.8
   }
 } as const;
+
+export const shadows: Record<'sm' | 'md' | 'sheet', ViewStyle> = {
+  sm: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#101828',
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.06,
+      shadowRadius: 8
+    },
+    android: {
+      elevation: 2
+    },
+    default: {
+      shadowColor: '#101828',
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.06,
+      shadowRadius: 8
+    }
+  }) ?? {},
+  md: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#101828',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.1,
+      shadowRadius: 18
+    },
+    android: {
+      elevation: 4
+    },
+    default: {
+      shadowColor: '#101828',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.1,
+      shadowRadius: 18
+    }
+  }) ?? {},
+  sheet: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#101828',
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.08,
+      shadowRadius: 14
+    },
+    android: {
+      elevation: 6
+    },
+    default: {
+      shadowColor: '#101828',
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.08,
+      shadowRadius: 14
+    }
+  }) ?? {}
+};
+
+export interface StatusBadgeStyle {
+  bg: string;
+  text: string;
+  border: string;
+}
+
+export const ORDER_STATUS_BADGE_STYLES: Record<OrderStatus, StatusBadgeStyle> = {
+  PENDIENTE: { bg: colors.accentSoft, text: colors.accent, border: '#f8b9a3' },
+  ENTREGADO: { bg: colors.successSoft, text: colors.success, border: '#9fd8c2' },
+  NO_ENTREGADO: { bg: colors.warningSoft, text: colors.warning, border: '#f6d186' },
+  INCIDENCIA: { bg: colors.dangerSoft, text: colors.danger, border: '#f5b4b4' }
+};
+
+export const VISIT_STATUS_BADGE_STYLES: Record<VisitStatus, StatusBadgeStyle> = {
+  PENDIENTE: { bg: colors.accentSoft, text: colors.accent, border: '#f8b9a3' },
+  VISITADA: { bg: colors.successSoft, text: colors.success, border: '#9fd8c2' },
+  OMITIDA: { bg: colors.warningSoft, text: colors.warning, border: '#f6d186' }
+};
+
+export function getOrderStatusStyle(status: OrderStatus): StatusBadgeStyle {
+  return ORDER_STATUS_BADGE_STYLES[status];
+}
+
+export function getVisitStatusStyle(status: VisitStatus): StatusBadgeStyle {
+  return VISIT_STATUS_BADGE_STYLES[status];
+}
+
+export function getInitials(label: string): string {
+  const tokens = label
+    .trim()
+    .split(/\s+/)
+    .filter((token) => token.length > 0);
+  if (tokens.length === 0) {
+    return 'RS';
+  }
+  if (tokens.length === 1) {
+    return tokens[0].slice(0, 2).toUpperCase();
+  }
+  return `${tokens[0][0]}${tokens[1][0]}`.toUpperCase();
+}

@@ -1,12 +1,14 @@
 import React, { useCallback } from 'react';
 import { useRouter } from 'expo-router';
+import { useFocusRefreshVersion } from '../../../src/components/useFocusRefresh';
 import { OrdersScreen } from '../../../src/features/orders/OrdersScreen';
 import type { OrderStatus } from '../../../src/repositories/types';
 import { useApp } from '../../../src/use-cases/AppProvider';
 
 export default function OrdersTabRoute() {
-  const { session, container } = useApp();
+  const { session, container, connectivity } = useApp();
   const router = useRouter();
+  const focusVersion = useFocusRefreshVersion();
 
   const listOrders = useCallback(
     async (userId: string, status?: OrderStatus | 'TODOS') => {
@@ -39,6 +41,8 @@ export default function OrdersTabRoute() {
     return null;
   }
 
+  const lastSyncAt = connectivity.lastSyncAt ?? session.lastSyncAt ?? null;
+
   return (
     <OrdersScreen
       userId={session.userId}
@@ -47,6 +51,8 @@ export default function OrdersTabRoute() {
         container?.isOfflineWriteQueueEnabled ? listPendingOperations : undefined
       }
       onSelectOrder={handleSelectOrder}
+      lastSyncAt={lastSyncAt}
+      focusVersion={focusVersion}
     />
   );
 }

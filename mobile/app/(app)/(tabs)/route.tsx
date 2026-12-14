@@ -1,11 +1,13 @@
 import React, { useCallback } from 'react';
 import { useRouter } from 'expo-router';
+import { useFocusRefreshVersion } from '../../../src/components/useFocusRefresh';
 import { RouteScreen } from '../../../src/features/route/RouteScreen';
 import { useApp } from '../../../src/use-cases/AppProvider';
 
 export default function RouteTabRoute() {
-  const { session, container } = useApp();
+  const { session, container, connectivity } = useApp();
   const router = useRouter();
+  const focusVersion = useFocusRefreshVersion();
 
   const loadCurrentRoute = useCallback(
     async (userId: string) => {
@@ -35,12 +37,19 @@ export default function RouteTabRoute() {
     return null;
   }
 
+  const lastSyncAt = connectivity.lastSyncAt ?? session.lastSyncAt ?? null;
+  const isOffline =
+    connectivity.state === 'OFFLINE' || connectivity.state === 'BACKEND_UNAVAILABLE';
+
   return (
     <RouteScreen
       userId={session.userId}
       loadCurrentRoute={loadCurrentRoute}
       onOpenStore={handleOpenStore}
       onOpenOrder={handleOpenOrder}
+      lastSyncAt={lastSyncAt}
+      isOffline={isOffline}
+      focusVersion={focusVersion}
     />
   );
 }

@@ -1,11 +1,13 @@
 import React, { useCallback } from 'react';
 import { useRouter } from 'expo-router';
+import { useFocusRefreshVersion } from '../../../src/components/useFocusRefresh';
 import { StoresScreen } from '../../../src/features/stores/StoresScreen';
 import { useApp } from '../../../src/use-cases/AppProvider';
 
 export default function StoresTabRoute() {
-  const { session, container } = useApp();
+  const { session, container, connectivity } = useApp();
   const router = useRouter();
+  const focusVersion = useFocusRefreshVersion();
 
   const searchStores = useCallback(
     async (userId: string, query: string) => {
@@ -28,11 +30,15 @@ export default function StoresTabRoute() {
     return null;
   }
 
+  const lastSyncAt = connectivity.lastSyncAt ?? session.lastSyncAt ?? null;
+
   return (
     <StoresScreen
       userId={session.userId}
       searchStores={searchStores}
       onSelectStore={handleSelectStore}
+      lastSyncAt={lastSyncAt}
+      focusVersion={focusVersion}
     />
   );
 }

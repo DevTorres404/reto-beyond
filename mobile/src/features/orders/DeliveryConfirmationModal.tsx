@@ -8,7 +8,7 @@ import {
   TextInput,
   View
 } from 'react-native';
-import { colors, radii, spacing, typography } from '../../components/theme';
+import { colors, radii, shadows, spacing, typography } from '../../components/theme';
 import type { CreateDeliveryInput, DeliveryResult } from '../../repositories/types';
 
 const DELIVERY_RESULTS: readonly DeliveryResult[] = [
@@ -87,6 +87,7 @@ export function DeliveryConfirmationModal({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
+          <View style={styles.handle} />
           <Text style={styles.overline}>REGISTRO DE ENTREGA</Text>
           <Text style={styles.title}>Confirmar entrega · {orderNumber}</Text>
 
@@ -194,8 +195,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
-    padding: spacing.xl,
-    gap: spacing.md
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.md,
+    ...shadows.sheet
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 38,
+    height: 4,
+    borderRadius: radii.pill,
+    backgroundColor: colors.line,
+    marginBottom: spacing.xs
   },
   overline: {
     ...typography.overline,

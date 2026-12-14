@@ -7,29 +7,30 @@ import {
   Text,
   View
 } from 'react-native';
+import { AlertIcon, MapPinIcon, PhoneIcon } from '../../components/AppIcons';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
 import {
   resolveOrderSyncVisualState,
   SyncStatusBadge
 } from '../../components/SyncStatusBadge';
-import { colors, radii, spacing, typography } from '../../components/theme';
+import {
+  colors,
+  getInitials,
+  getOrderStatusStyle,
+  radii,
+  shadows,
+  spacing,
+  typography
+} from '../../components/theme';
 import type { DeliverySubmissionResult } from '../../repositories/DeliveryRepository';
 import type {
   CreateDeliveryInput,
   DeliveryConfirmedResponseDto,
-  OrderDetail,
-  OrderStatus
+  OrderDetail
 } from '../../repositories/types';
 import type { ConnectivityState } from '../../sync/ConnectivityAndSyncManager';
 import type { PendingOperation } from '../../sync/PendingOperationQueue';
 import { DeliveryConfirmationModal } from './DeliveryConfirmationModal';
-
-const ORDER_STATUS_COLORS: Record<OrderStatus, { bg: string; text: string }> = {
-  PENDIENTE: { bg: colors.accentSoft, text: colors.accent },
-  ENTREGADO: { bg: colors.successSoft, text: colors.success },
-  NO_ENTREGADO: { bg: colors.warningSoft, text: colors.warning },
-  INCIDENCIA: { bg: colors.dangerSoft, text: colors.danger }
-};
 
 export interface OrderDetailScreenProps {
   userId: string;
@@ -130,17 +131,22 @@ export function OrderDetailScreen({
     );
   }
 
-  const badgeStyle = ORDER_STATUS_COLORS[detail.status];
+  const badgeStyle = getOrderStatusStyle(detail.status);
   const isPending = detail.status === 'PENDIENTE';
   const showSyncBadge = Boolean(listPendingOperations) || detail.syncOrigin === 'LOCAL_PENDING';
   const conflictOp = orderOps.find((op) => op.status === 'CONFLICTO') ?? null;
+  const storeLabel = detail.store?.name ?? detail.storeName;
 
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.content}>
+        {/* Order header summary */}
         <View style={styles.card}>
           <View style={styles.cardHead}>
-            <Text style={styles.orderNumber}>{detail.orderNumber}</Text>
+            <View style={styles.orderTitleWrap}>
+              <Text style={styles.overline}>DETALLE DEL PEDIDO</Text>
+              <Text style={styles.orderNumber}>{detail.orderNumber}</Text>
+            </View>
             <View
               testID="order-status-badge"
               style={[styles.badge, { backgroundColor: badgeStyle.bg }]}
@@ -150,12 +156,14 @@ export function OrderDetailScreen({
               </Text>
             </View>
           </View>
+
           {showSyncBadge ? (
             <SyncStatusBadge
               testID="order-detail-sync-badge"
               state={resolveOrderSyncVisualState(detail.syncOrigin, orderOps)}
             />
           ) : null}
+
           {conflictOp ? (
             <View testID="order-detail-conflict-box" style={styles.conflictBox}>
               <Text style={styles.conflictTitle}>CONFLICTO en cola de sincronización</Text>
@@ -164,53 +172,89 @@ export function OrderDetailScreen({
               </Text>
             </View>
           ) : null}
+
           <Text style={styles.meta}>Fecha programada: {detail.scheduledDate}</Text>
-          <Text style={styles.total}>Total: ${detail.totalAmount.toFixed(2)}</Text>
           {detail.notes ? <Text style={styles.notes}>Notas: {detail.notes}</Text> : null}
         </View>
 
+        {/* Client / Store summary card */}
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>TIENDA DESTINO</Text>
-          <Text style={styles.storeName}>{detail.store?.name ?? detail.storeName}</Text>
+          <View style={styles.clientRow}>
+            <View style={styles.clientAvatar}>
+              <Text style={styles.clientAvatarText}>{getInitials(storeLabel)}</Text>
+            </View>
+            <View style={styles.clientInfo}>
+              <Text style={styles.storeName}>{storeLabel}</Text>
+              {detail.store ? (
+                <Text style={styles.meta}>Zona: {detail.store.zone}</Text>
+              ) : null}
+            </View>
+          </View>
+
           {detail.store ? (
-            <>
-              <Text style={styles.bodyText}>{detail.store.address}</Text>
-              <Text style={styles.meta}>
-                Zona: {detail.store.zone} · Contacto: {detail.store.contactName} (
-                {detail.store.contactPhone})
-              </Text>
-            </>
+            <View style={styles.clientMetaList}>
+              <View style={styles.inlineMeta}>
+                <MapPinIcon size={14} color={colors.accent} />
+                <Text style={styles.bodyText}>{detail.store.address}</Text>
+              </View>
+              <View style={styles.inlineMeta}>
+                <PhoneIcon size={14} color={colors.steel} />
+                <Text style={styles.meta}>
+                  {detail.store.contactName} ({detail.store.contactPhone})
+                </Text>
+              </View>
+            </View>
           ) : null}
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>LÍNEAS DEL PEDIDO ({detail.items.length})</Text>
+        {/* Itemized receipt card */}
+        <View style={styles.card}>
+          <View style={styles.receiptHead}>
+            <Text style={styles.sectionTitle}>LÍNEAS DEL PEDIDO ({detail.items.length})</Text>
+            <Text style={styles.meta}>{detail.items.length} ítems</Text>
+          </View>
+
           {detail.items.length === 0 ? (
             <EmptyOrErrorState
               title="Sin productos"
               description="Este pedido no tiene líneas registradas localmente."
             />
           ) : (
-            detail.items.map((item) => (
-              <View key={item.id} style={styles.itemCard}>
-                <View style={styles.itemHead}>
-                  <Text style={styles.itemName}>{item.productName}</Text>
+            <View style={styles.receiptList}>
+              {detail.items.map((item, idx) => (
+                <View
+                  key={item.id}
+                  style={[styles.receiptRow, idx > 0 ? styles.receiptRowBorder : null]}
+                >
+                  <View style={styles.receiptItemInfo}>
+                    <Text style={styles.itemName}>{item.productName}</Text>
+                    <Text style={styles.meta}>
+                      SKU: {item.productSku} · {item.quantity} × ${item.unitPrice.toFixed(2)} (
+                      {item.productUnit})
+                    </Text>
+                  </View>
                   <Text style={styles.itemSubtotal}>${item.lineSubtotal.toFixed(2)}</Text>
                 </View>
-                <Text style={styles.meta}>
-                  SKU: {item.productSku} · {item.quantity} × ${item.unitPrice.toFixed(2)} (
-                  {item.productUnit})
-                </Text>
-              </View>
-            ))
+              ))}
+            </View>
           )}
+
+          <View style={styles.totalRow}>
+            <Text style={styles.totalLabel}>Total del pedido</Text>
+            <Text style={styles.totalValue}>${detail.totalAmount.toFixed(2)}</Text>
+          </View>
         </View>
 
+        {/* Controlled degradation banner & confirmation action */}
         {isPending ? (
           <View style={styles.section}>
             {isDeliveryBlocked ? (
               <View testID="delivery-blocked-banner" style={styles.blockedBanner}>
-                <Text style={styles.blockedTitle}>Se requiere confirmación del servidor</Text>
+                <View style={styles.blockedHead}>
+                  <AlertIcon size={16} color={colors.warning} />
+                  <Text style={styles.blockedTitle}>Se requiere confirmación del servidor</Text>
+                </View>
                 <Text style={styles.blockedDescription}>
                   {connectivityState === 'OFFLINE'
                     ? 'Sin conexión a Internet. No es posible confirmar entregas en modo offline; el pedido permanece PENDIENTE.'
@@ -278,13 +322,22 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radii.lg,
     padding: spacing.lg,
-    gap: 6
+    gap: spacing.sm,
+    ...shadows.sm
   },
   cardHead: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: spacing.sm
+  },
+  orderTitleWrap: {
+    flex: 1,
+    gap: 2
+  },
+  overline: {
+    ...typography.overline,
+    color: colors.steel
   },
   orderNumber: {
     ...typography.h1,
@@ -301,12 +354,8 @@ const styles = StyleSheet.create({
   },
   meta: {
     ...typography.caption,
-    color: colors.steel
-  },
-  total: {
-    ...typography.h2,
-    color: colors.ink,
-    marginTop: 2
+    color: colors.steel,
+    flexShrink: 1
   },
   notes: {
     ...typography.body,
@@ -319,35 +368,95 @@ const styles = StyleSheet.create({
     ...typography.overline,
     color: colors.steel
   },
+  clientRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md
+  },
+  clientAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.md,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  clientAvatarText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: colors.accent
+  },
+  clientInfo: {
+    flex: 1,
+    gap: 2
+  },
+  clientMetaList: {
+    gap: 6,
+    paddingTop: spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: colors.mist
+  },
+  inlineMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6
+  },
   storeName: {
     ...typography.h3,
     color: colors.ink
   },
   bodyText: {
     ...typography.body,
-    color: colors.graphite
+    color: colors.graphite,
+    flex: 1
   },
-  itemCard: {
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    gap: 4
-  },
-  itemHead: {
+  receiptHead: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between'
+  },
+  receiptList: {
+    borderTopWidth: 1,
+    borderTopColor: colors.line
+  },
+  receiptRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: spacing.sm
+    gap: spacing.sm,
+    paddingVertical: spacing.sm
+  },
+  receiptRowBorder: {
+    borderTopWidth: 1,
+    borderTopColor: colors.mist
+  },
+  receiptItemInfo: {
+    flex: 1,
+    gap: 2
   },
   itemName: {
     ...typography.h3,
-    color: colors.ink,
-    flex: 1
+    color: colors.ink
   },
   itemSubtotal: {
     ...typography.h3,
+    color: colors.ink
+  },
+  totalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: spacing.md,
+    borderTopWidth: 1.5,
+    borderTopColor: colors.line
+  },
+  totalLabel: {
+    ...typography.h3,
+    color: colors.graphite
+  },
+  totalValue: {
+    fontSize: 19,
+    fontWeight: '800',
     color: colors.ink
   },
   blockedBanner: {
@@ -358,9 +467,15 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: 4
   },
+  blockedHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6
+  },
   blockedTitle: {
     ...typography.h3,
-    color: colors.warning
+    color: colors.warning,
+    flex: 1
   },
   blockedDescription: {
     ...typography.caption,
@@ -372,7 +487,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg
+    paddingHorizontal: spacing.lg,
+    ...shadows.sm
   },
   confirmButtonDisabled: {
     backgroundColor: colors.steel,

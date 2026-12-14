@@ -3,6 +3,16 @@ import type { OrderRepository } from '../../repositories/OrderRepository';
 import type { RouteRepository } from '../../repositories/RouteRepository';
 import type { LocalUserProfile, OperationalSummary, RouteStatus } from '../../repositories/types';
 
+export interface NextStopSummary {
+  id: string;
+  stopOrder: number;
+  storeId: string;
+  storeName: string;
+  storeAddress: string;
+  orderId: string | null;
+  orderNumber: string | null;
+}
+
 export interface ActiveRouteSummary {
   id: string;
   code: string;
@@ -11,6 +21,7 @@ export interface ActiveRouteSummary {
   status: RouteStatus;
   totalStops: number;
   visitedStops: number;
+  nextStop?: NextStopSummary | null;
 }
 
 export interface OperationalSummaryView {
@@ -47,17 +58,32 @@ export class GetOperationalSummaryUseCase {
       this.routeRepository.getCurrentRoute(ownerUserId)
     ]);
 
-    const activeRoute: ActiveRouteSummary | null = currentRoute
-      ? {
-          id: currentRoute.id,
-          code: currentRoute.code,
-          name: currentRoute.name,
-          routeDate: currentRoute.routeDate,
-          status: currentRoute.status,
-          totalStops: currentRoute.stops.length,
-          visitedStops: currentRoute.stops.filter((stop) => stop.visitStatus === 'VISITADA').length
-        }
-      : null;
+    let activeRoute: ActiveRouteSummary | null = null;
+    if (currentRoute) {
+      const orderedStops = [...currentRoute.stops].sort((a, b) => a.stopOrder - b.stopOrder);
+      const pendingStop = orderedStops.find((stop) => stop.visitStatus === 'PENDIENTE') ?? null;
+
+      activeRoute = {
+        id: currentRoute.id,
+        code: currentRoute.code,
+        name: currentRoute.name,
+        routeDate: currentRoute.routeDate,
+        status: currentRoute.status,
+        totalStops: orderedStops.length,
+        visitedStops: orderedStops.filter((stop) => stop.visitStatus === 'VISITADA').length,
+        nextStop: pendingStop
+          ? {
+              id: pendingStop.id,
+              stopOrder: pendingStop.stopOrder,
+              storeId: pendingStop.storeId,
+              storeName: pendingStop.storeName,
+              storeAddress: pendingStop.storeAddress,
+              orderId: pendingStop.orderId,
+              orderNumber: pendingStop.orderNumber
+            }
+          : null
+      };
+    }
 
     return {
       profile,

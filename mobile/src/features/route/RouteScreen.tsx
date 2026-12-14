@@ -7,32 +7,46 @@ import {
   Text,
   View
 } from 'react-native';
+import { MapPinIcon } from '../../components/AppIcons';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
-import { colors, radii, spacing, typography } from '../../components/theme';
-import type { RouteStopRecord, RouteWithStops, VisitStatus } from '../../repositories/types';
+import { OfflineRouteMap } from '../../components/OfflineRouteMap';
+import {
+  colors,
+  getVisitStatusStyle,
+  radii,
+  shadows,
+  spacing,
+  typography
+} from '../../components/theme';
+import { useRefreshOnSyncOrFocus } from '../../components/useFocusRefresh';
+import type { RouteStopRecord, RouteWithStops } from '../../repositories/types';
+
+export type RouteViewMode = 'map' | 'list';
 
 export interface RouteScreenProps {
   userId: string;
   loadCurrentRoute: (userId: string) => Promise<RouteWithStops | null>;
   onOpenStore: (storeId: string) => void;
   onOpenOrder: (orderId: string) => void;
+  lastSyncAt?: string | null;
+  isOffline?: boolean;
+  focusVersion?: number;
 }
-
-const VISIT_STATUS_COLORS: Record<VisitStatus, { bg: string; text: string }> = {
-  PENDIENTE: { bg: colors.accentSoft, text: colors.accent },
-  VISITADA: { bg: colors.successSoft, text: colors.success },
-  OMITIDA: { bg: colors.warningSoft, text: colors.warning }
-};
 
 export function RouteScreen({
   userId,
   loadCurrentRoute,
   onOpenStore,
-  onOpenOrder
+  onOpenOrder,
+  lastSyncAt = null,
+  isOffline = false,
+  focusVersion = 0
 }: RouteScreenProps) {
   const [route, setRoute] = useState<RouteWithStops | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<RouteViewMode>('map');
+  const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
 
   const fetchRoute = useCallback(async () => {
     setIsLoading(true);
@@ -50,6 +64,8 @@ export function RouteScreen({
   useEffect(() => {
     void fetchRoute();
   }, [fetchRoute]);
+
+  useRefreshOnSyncOrFocus(fetchRoute, lastSyncAt, focusVersion);
 
   if (isLoading) {
     return (
@@ -87,19 +103,45 @@ export function RouteScreen({
   }
 
   const orderedStops = [...route.stops].sort((a, b) => a.stopOrder - b.stopOrder);
+  const defaultSelectedId =
+    orderedStops.find((stop) => stop.visitStatus === 'PENDIENTE')?.id ??
+    orderedStops[0]?.id ??
+    null;
+  const activeStopId =
+    selectedStopId && orderedStops.some((stop) => stop.id === selectedStopId)
+      ? selectedStopId
+      : defaultSelectedId;
 
   const renderStop = ({ item }: { item: RouteStopRecord }) => {
-    const statusStyle = VISIT_STATUS_COLORS[item.visitStatus];
+    const statusStyle = getVisitStatusStyle(item.visitStatus);
+    const isHighlighted = viewMode === 'map' && item.id === activeStopId;
 
     return (
-      <View testID={`route-stop-order-${item.stopOrder}`} style={styles.stopCard}>
+      <View
+        testID={`route-stop-order-${item.stopOrder}`}
+        style={[styles.stopCard, isHighlighted ? styles.stopCardHighlighted : null]}
+      >
         <View style={styles.stopHeader}>
-          <View style={styles.orderBubble}>
+          <View
+            style={[
+              styles.orderBubble,
+              item.visitStatus === 'VISITADA'
+                ? styles.orderBubbleDone
+                : isHighlighted
+                  ? styles.orderBubbleActive
+                  : null
+            ]}
+          >
             <Text style={styles.orderBubbleText}>{item.stopOrder}</Text>
           </View>
           <View style={styles.stopTitleWrap}>
             <Text style={styles.storeName}>{item.storeName}</Text>
-            <Text style={styles.storeAddress}>{item.storeAddress}</Text>
+            <View style={styles.addressRow}>
+              <MapPinIcon size={12} color={colors.steel} />
+              <Text style={styles.storeAddress} numberOfLines={1}>
+                {item.storeAddress}
+              </Text>
+            </View>
           </View>
           <View style={[styles.badge, { backgroundColor: statusStyle.bg }]}>
             <Text style={[styles.badgeText, { color: statusStyle.text }]}>{item.visitStatus}</Text>
@@ -145,12 +187,59 @@ export function RouteScreen({
       keyExtractor={(item) => item.id}
       renderItem={renderStop}
       ListHeaderComponent={
-        <View style={styles.routeHeader}>
-          <Text style={styles.overline}>{route.code}</Text>
-          <Text style={styles.routeTitle}>{route.name}</Text>
-          <Text style={styles.routeMeta}>
-            Fecha: {route.routeDate} · Estado: {route.status}
-          </Text>
+        <View style={styles.headerStack}>
+          <View style={styles.segmentedWrap}>
+            <Pressable
+              testID="route-view-map"
+              style={[styles.segmentBtn, viewMode === 'map' ? styles.segmentBtnActive : null]}
+              onPress={() => setViewMode('map')}
+              accessibilityRole="button"
+            >
+              <Text
+                style={[styles.segmentText, viewMode === 'map' ? styles.segmentTextActive : null]}
+              >
+                Mapa
+              </Text>
+            </Pressable>
+            <Pressable
+              testID="route-view-list"
+              style={[styles.segmentBtn, viewMode === 'list' ? styles.segmentBtnActive : null]}
+              onPress={() => setViewMode('list')}
+              accessibilityRole="button"
+            >
+              <Text
+                style={[styles.segmentText, viewMode === 'list' ? styles.segmentTextActive : null]}
+              >
+                Lista
+              </Text>
+            </Pressable>
+          </View>
+
+          {viewMode === 'map' ? (
+            <OfflineRouteMap
+              route={route}
+              selectedStopId={activeStopId}
+              onSelectStop={(stop) => setSelectedStopId(stop.id)}
+              onOpenStore={onOpenStore}
+              onOpenOrder={onOpenOrder}
+              lastSyncAt={lastSyncAt}
+              isOffline={isOffline}
+              embedMode
+            />
+          ) : (
+            <View style={styles.routeHeader}>
+              <Text style={styles.overline}>{route.code}</Text>
+              <Text style={styles.routeTitle}>{route.name}</Text>
+              <Text style={styles.routeMeta}>
+                Fecha: {route.routeDate} · Estado: {route.status}
+              </Text>
+            </View>
+          )}
+
+          <View style={styles.listSectionHeader}>
+            <Text style={styles.listSectionTitle}>PARADAS DE LA RUTA</Text>
+            <Text style={styles.listSectionCount}>{orderedStops.length} en total</Text>
+          </View>
         </View>
       }
       ListEmptyComponent={
@@ -188,13 +277,45 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     backgroundColor: colors.mist
   },
+  headerStack: {
+    gap: spacing.md,
+    marginBottom: spacing.xs
+  },
+  segmentedWrap: {
+    flexDirection: 'row',
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radii.md,
+    padding: 3,
+    ...shadows.sm
+  },
+  segmentBtn: {
+    flex: 1,
+    minHeight: 36,
+    borderRadius: radii.sm,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  segmentBtnActive: {
+    backgroundColor: colors.ink
+  },
+  segmentText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: colors.steel
+  },
+  segmentTextActive: {
+    color: colors.white
+  },
   routeHeader: {
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radii.lg,
     padding: spacing.lg,
-    gap: 4
+    gap: 4,
+    ...shadows.sm
   },
   overline: {
     ...typography.overline,
@@ -208,13 +329,33 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.steel
   },
+  listSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.xs
+  },
+  listSectionTitle: {
+    ...typography.overline,
+    color: colors.steel
+  },
+  listSectionCount: {
+    ...typography.caption,
+    color: colors.steel,
+    fontWeight: '600'
+  },
   stopCard: {
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radii.lg,
     padding: spacing.md,
-    gap: spacing.sm
+    gap: spacing.sm,
+    ...shadows.sm
+  },
+  stopCardHighlighted: {
+    borderColor: colors.accent,
+    borderWidth: 1.5
   },
   stopHeader: {
     flexDirection: 'row',
@@ -229,6 +370,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
+  orderBubbleDone: {
+    backgroundColor: colors.success
+  },
+  orderBubbleActive: {
+    backgroundColor: colors.accent
+  },
   orderBubbleText: {
     color: colors.white,
     fontSize: 13,
@@ -242,9 +389,15 @@ const styles = StyleSheet.create({
     ...typography.h3,
     color: colors.ink
   },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4
+  },
   storeAddress: {
     ...typography.caption,
-    color: colors.steel
+    color: colors.steel,
+    flex: 1
   },
   badge: {
     borderRadius: radii.sm,

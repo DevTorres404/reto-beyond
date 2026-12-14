@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ConnectivityState } from '../sync/ConnectivityAndSyncManager';
+import { AlertIcon, WifiOffIcon } from './AppIcons';
 import { colors, radii, spacing, typography } from './theme';
 
 export interface ConnectivityBannerProps {
@@ -23,7 +24,7 @@ const STATE_CONFIG: Record<ConnectivityState, BannerVisualConfig> = {
     label: 'Online',
     description: 'Conectado con el servidor.',
     backgroundColor: colors.successSoft,
-    borderColor: colors.success,
+    borderColor: '#b7e4d2',
     dotColor: colors.success,
     textColor: colors.success
   },
@@ -72,6 +73,31 @@ export function ConnectivityBanner({
       ? lastError
       : config.description;
 
+  if (state === 'ONLINE') {
+    return (
+      <View
+        testID={`connectivity-banner-${state}`}
+        style={[
+          styles.compactContainer,
+          {
+            backgroundColor: config.backgroundColor,
+            borderColor: config.borderColor
+          }
+        ]}
+        accessibilityRole="summary"
+      >
+        <View style={styles.compactRow}>
+          <View style={[styles.dot, { backgroundColor: config.dotColor }]} />
+          <Text style={[styles.label, { color: config.textColor }]}>{config.label}</Text>
+          <Text style={styles.compactSeparator}>·</Text>
+          <Text style={styles.compactDescription} numberOfLines={1}>
+            {description}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View
       testID={`connectivity-banner-${state}`}
@@ -93,8 +119,10 @@ export function ConnectivityBanner({
                 size="small"
                 color={config.dotColor}
               />
+            ) : state === 'OFFLINE' ? (
+              <WifiOffIcon size={14} color={config.textColor} />
             ) : (
-              <View style={[styles.dot, { backgroundColor: config.dotColor }]} />
+              <AlertIcon size={14} color={config.textColor} />
             )}
             <Text style={[styles.label, { color: config.textColor }]}>{config.label}</Text>
           </View>
@@ -117,6 +145,27 @@ export function ConnectivityBanner({
 }
 
 const styles = StyleSheet.create({
+  compactContainer: {
+    borderWidth: 1,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6
+  },
+  compactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6
+  },
+  compactSeparator: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.success
+  },
+  compactDescription: {
+    ...typography.caption,
+    color: colors.graphite,
+    flex: 1
+  },
   container: {
     borderWidth: 1,
     borderRadius: radii.md,
@@ -139,8 +188,8 @@ const styles = StyleSheet.create({
     gap: 6
   },
   dot: {
-    width: 8,
-    height: 8,
+    width: 7,
+    height: 7,
     borderRadius: radii.pill
   },
   label: {

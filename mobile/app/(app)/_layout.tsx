@@ -1,9 +1,18 @@
 import React from 'react';
 import { Stack } from 'expo-router';
+import { colors } from '../../src/components/theme';
 
 export default function AuthenticatedAppLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        headerStyle: { backgroundColor: colors.white },
+        headerTintColor: colors.ink,
+        headerTitleStyle: { fontWeight: '700', fontSize: 16 },
+        headerShadowVisible: false
+      }}
+    >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
         name="stores/[id]"

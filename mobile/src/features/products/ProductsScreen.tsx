@@ -8,16 +8,25 @@ import {
   TextInput,
   View
 } from 'react-native';
+import { ChevronRightIcon, ProductsIcon, SearchIcon } from '../../components/AppIcons';
 import { EmptyOrErrorState } from '../../components/EmptyOrErrorState';
-import { colors, radii, spacing, typography } from '../../components/theme';
+import { colors, radii, shadows, spacing, typography } from '../../components/theme';
+import { useRefreshOnSyncOrFocus } from '../../components/useFocusRefresh';
 import type { ProductRecord } from '../../repositories/types';
 
 export interface ProductsScreenProps {
   userId: string;
   searchProducts: (userId: string, query: string) => Promise<ProductRecord[]>;
+  lastSyncAt?: string | null;
+  focusVersion?: number;
 }
 
-export function ProductsScreen({ userId, searchProducts }: ProductsScreenProps) {
+export function ProductsScreen({
+  userId,
+  searchProducts,
+  lastSyncAt = null,
+  focusVersion = 0
+}: ProductsScreenProps) {
   const [query, setQuery] = useState('');
   const [products, setProducts] = useState<ProductRecord[]>([]);
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null);
@@ -44,6 +53,12 @@ export function ProductsScreen({ userId, searchProducts }: ProductsScreenProps) 
     void runSearch(query);
   }, [query, runSearch]);
 
+  const reloadCurrentQuery = useCallback(() => {
+    void runSearch(query);
+  }, [query, runSearch]);
+
+  useRefreshOnSyncOrFocus(reloadCurrentQuery, lastSyncAt, focusVersion);
+
   const toggleProduct = (productId: string) => {
     setExpandedProductId((current) => (current === productId ? null : productId));
   };
@@ -55,19 +70,28 @@ export function ProductsScreen({ userId, searchProducts }: ProductsScreenProps) 
     return (
       <Pressable
         testID={`product-card-${item.id}`}
-        style={styles.card}
+        style={[styles.card, isExpanded ? styles.cardExpanded : null]}
         onPress={() => toggleProduct(item.id)}
         accessibilityRole="button"
       >
         <View style={styles.cardHead}>
-          <View style={styles.cardTitleWrap}>
-            <Text style={styles.sku}>{item.sku}</Text>
-            <Text style={styles.name}>{item.name}</Text>
+          <View style={styles.iconBox}>
+            <ProductsIcon size={18} color={colors.accent} />
           </View>
-          <Text style={styles.price}>${item.unitPrice.toFixed(2)}</Text>
+          <View style={styles.cardTitleWrap}>
+            <View style={styles.skuPill}>
+              <Text style={styles.sku}>{item.sku}</Text>
+            </View>
+            <Text style={styles.name}>{item.name}</Text>
+            <Text style={styles.unit}>Unidad: {item.unit}</Text>
+          </View>
+          <View style={styles.priceColumn}>
+            <Text style={styles.price}>${item.unitPrice.toFixed(2)}</Text>
+            <View style={isExpanded ? styles.chevronExpanded : null}>
+              <ChevronRightIcon size={14} color={colors.steel} />
+            </View>
+          </View>
         </View>
-
-        <Text style={styles.unit}>Unidad: {item.unit}</Text>
 
         {isExpanded ? (
           <View testID={`product-detail-panel-${item.id}`} style={styles.detailPanel}>
@@ -100,17 +124,23 @@ export function ProductsScreen({ userId, searchProducts }: ProductsScreenProps) 
   return (
     <View style={styles.root}>
       <View style={styles.searchWrap}>
-        <Text style={styles.screenTitle}>Productos</Text>
-        <TextInput
-          testID="products-search-input"
-          style={styles.searchInput}
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Buscar por SKU o nombre..."
-          placeholderTextColor={colors.steel}
-          autoCorrect={false}
-          clearButtonMode="while-editing"
-        />
+        <View style={styles.titleRow}>
+          <Text style={styles.screenTitle}>Productos</Text>
+          <Text style={styles.countText}>{products.length} ítems</Text>
+        </View>
+        <View style={styles.searchBox}>
+          <SearchIcon size={16} color={colors.steel} />
+          <TextInput
+            testID="products-search-input"
+            style={styles.searchInput}
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Buscar por SKU o nombre..."
+            placeholderTextColor={colors.steel}
+            autoCorrect={false}
+            clearButtonMode="while-editing"
+          />
+        </View>
       </View>
 
       {isLoading ? (
@@ -164,17 +194,34 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
     gap: spacing.sm
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between'
+  },
   screenTitle: {
     ...typography.h1,
     color: colors.ink
   },
-  searchInput: {
+  countText: {
+    ...typography.caption,
+    color: colors.steel,
+    fontWeight: '600'
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     height: 44,
     borderRadius: radii.md,
     backgroundColor: colors.mist,
     borderWidth: 1,
     borderColor: colors.line,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.md
+  },
+  searchInput: {
+    flex: 1,
+    height: '100%',
     color: colors.ink,
     fontSize: 13
   },
@@ -201,17 +248,35 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radii.lg,
     padding: spacing.md,
-    gap: 6
+    gap: 6,
+    ...shadows.sm
+  },
+  cardExpanded: {
+    borderColor: colors.accent
   },
   cardHead: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    alignItems: 'center',
     gap: spacing.sm
+  },
+  iconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: radii.md,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   cardTitleWrap: {
     flex: 1,
     gap: 2
+  },
+  skuPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.mist,
+    borderRadius: radii.sm,
+    paddingHorizontal: 6,
+    paddingVertical: 2
   },
   sku: {
     ...typography.overline,
@@ -221,9 +286,17 @@ const styles = StyleSheet.create({
     ...typography.h3,
     color: colors.ink
   },
+  priceColumn: {
+    alignItems: 'flex-end',
+    gap: 4
+  },
   price: {
-    ...typography.h3,
+    fontSize: 15,
+    fontWeight: '800',
     color: colors.ink
+  },
+  chevronExpanded: {
+    transform: [{ rotate: '90deg' }]
   },
   unit: {
     ...typography.caption,

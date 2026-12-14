@@ -10,8 +10,9 @@ import {
   TextInput,
   View
 } from 'react-native';
+import { TruckIcon, WifiOffIcon } from '../../components/AppIcons';
+import { colors, radii, shadows, spacing, typography } from '../../components/theme';
 import type { LoginRequestDto } from '../../repositories/types';
-import { colors, radii, spacing, typography } from '../../components/theme';
 import { classifyLoginError, type LoginErrorKind } from '../../use-cases/auth/LoginAndBootstrapUseCase';
 
 export interface LoginScreenProps {
@@ -75,11 +76,11 @@ export function LoginScreen({
       >
         <View style={styles.brandBlock}>
           <View style={styles.brandMark}>
-            <Text style={styles.brandMarkText}>RS</Text>
+            <TruckIcon size={28} color={colors.white} />
           </View>
           <Text style={styles.brandName}>RutaStock</Text>
           <Text style={styles.brandTagline}>
-            Gestión de entregas en ruta con respaldo local offline-first.
+            Control de rutas y entregas para repartidores en campo con respaldo local offline-first.
           </Text>
         </View>
 
@@ -154,12 +155,20 @@ export function LoginScreen({
           </Pressable>
         </View>
 
-        <View style={styles.notice}>
-          <Text style={styles.noticeTitle}>Sincronización inicial requerida</Text>
-          <Text style={styles.noticeText}>
-            El primer ingreso requiere conexión con el servidor para descargar tu ruta, tiendas,
-            pedidos y catálogo en la base local SQLite.
-          </Text>
+        <View style={styles.footer}>
+          <View style={styles.notice}>
+            <View style={styles.noticeIcon}>
+              <WifiOffIcon size={16} color={colors.accent} />
+            </View>
+            <View style={styles.noticeContent}>
+              <Text style={styles.noticeTitle}>Sincronización inicial requerida</Text>
+              <Text style={styles.noticeText}>
+                El primer ingreso requiere conexión con el servidor para descargar tu ruta, tiendas,
+                pedidos y catálogo en la base local SQLite.
+              </Text>
+            </View>
+          </View>
+          <Text style={styles.versionText}>RutaStock v1.0 · Offline-First</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -183,19 +192,14 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md
   },
   brandMark: {
-    width: 54,
-    height: 54,
+    width: 56,
+    height: 56,
     borderRadius: radii.lg,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.sm
-  },
-  brandMarkText: {
-    color: colors.white,
-    fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.5
+    marginBottom: spacing.sm,
+    ...shadows.sm
   },
   brandName: {
     fontSize: 26,
@@ -241,12 +245,13 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     marginTop: spacing.xs,
-    minHeight: 46,
+    minHeight: 48,
     borderRadius: radii.md,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg
+    paddingHorizontal: spacing.lg,
+    ...shadows.sm
   },
   submitButtonDisabled: {
     opacity: 0.75
@@ -261,13 +266,30 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.white
   },
+  footer: {
+    gap: spacing.md
+  },
   notice: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
     backgroundColor: colors.mist,
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radii.lg,
-    padding: spacing.md,
-    gap: 4
+    padding: spacing.md
+  },
+  noticeIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radii.sm,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  noticeContent: {
+    flex: 1,
+    gap: 3
   },
   noticeTitle: {
     ...typography.caption,
@@ -277,5 +299,13 @@ const styles = StyleSheet.create({
   noticeText: {
     ...typography.caption,
     color: colors.graphite
+  },
+  versionText: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+    color: colors.steel
   }
 });

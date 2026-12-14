@@ -2,10 +2,31 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Tabs, useRouter } from 'expo-router';
+import {
+  HomeIcon,
+  OrdersIcon,
+  ProductsIcon,
+  RouteIcon,
+  StoreIcon,
+  SyncIcon
+} from '../../../src/components/AppIcons';
 import { ConnectivityBanner } from '../../../src/components/ConnectivityBanner';
 import { LastSyncBadge } from '../../../src/components/LastSyncBadge';
 import { colors, radii, spacing } from '../../../src/components/theme';
 import { useApp } from '../../../src/use-cases/AppProvider';
+
+interface TabIconBadgeProps {
+  focused: boolean;
+  children: React.ReactNode;
+}
+
+function TabIconBadge({ focused, children }: TabIconBadgeProps) {
+  return (
+    <View style={[styles.tabIconPill, focused ? styles.tabIconPillActive : null]}>
+      {children}
+    </View>
+  );
+}
 
 export default function AuthenticatedTabsLayout() {
   const { connectivity, session, syncNow } = useApp();
@@ -30,7 +51,8 @@ export default function AuthenticatedTabsLayout() {
             onPress={() => router.push('/(app)/sync' as never)}
             accessibilityRole="button"
           >
-            <Text style={styles.syncButtonText}>Sincronización</Text>
+            <SyncIcon size={13} color={colors.graphite} />
+            <Text style={styles.syncButtonText}>Sincronizar</Text>
           </Pressable>
         </View>
       </View>
@@ -39,16 +61,68 @@ export default function AuthenticatedTabsLayout() {
         <Tabs
           screenOptions={{
             headerShown: false,
-            tabBarActiveTintColor: colors.accent,
+            tabBarActiveTintColor: colors.ink,
             tabBarInactiveTintColor: colors.steel,
-            tabBarStyle: styles.tabBar
+            tabBarStyle: styles.tabBar,
+            tabBarLabelStyle: styles.tabBarLabel,
+            tabBarItemStyle: styles.tabBarItem
           }}
         >
-          <Tabs.Screen name="index" options={{ title: 'Inicio' }} />
-          <Tabs.Screen name="route" options={{ title: 'Mi ruta' }} />
-          <Tabs.Screen name="stores" options={{ title: 'Tiendas' }} />
-          <Tabs.Screen name="orders" options={{ title: 'Pedidos' }} />
-          <Tabs.Screen name="products" options={{ title: 'Productos' }} />
+          <Tabs.Screen
+            name="index"
+            options={{
+              title: 'Inicio',
+              tabBarIcon: ({ focused }) => (
+                <TabIconBadge focused={focused}>
+                  <HomeIcon size={18} color={focused ? colors.accent : colors.steel} />
+                </TabIconBadge>
+              )
+            }}
+          />
+          <Tabs.Screen
+            name="route"
+            options={{
+              title: 'Mi ruta',
+              tabBarIcon: ({ focused }) => (
+                <TabIconBadge focused={focused}>
+                  <RouteIcon size={18} color={focused ? colors.accent : colors.steel} />
+                </TabIconBadge>
+              )
+            }}
+          />
+          <Tabs.Screen
+            name="stores"
+            options={{
+              title: 'Tiendas',
+              tabBarIcon: ({ focused }) => (
+                <TabIconBadge focused={focused}>
+                  <StoreIcon size={18} color={focused ? colors.accent : colors.steel} />
+                </TabIconBadge>
+              )
+            }}
+          />
+          <Tabs.Screen
+            name="orders"
+            options={{
+              title: 'Pedidos',
+              tabBarIcon: ({ focused }) => (
+                <TabIconBadge focused={focused}>
+                  <OrdersIcon size={18} color={focused ? colors.accent : colors.steel} />
+                </TabIconBadge>
+              )
+            }}
+          />
+          <Tabs.Screen
+            name="products"
+            options={{
+              title: 'Productos',
+              tabBarIcon: ({ focused }) => (
+                <TabIconBadge focused={focused}>
+                  <ProductsIcon size={18} color={focused ? colors.accent : colors.steel} />
+                </TabIconBadge>
+              )
+            }}
+          />
         </Tabs>
       </View>
     </SafeAreaView>
@@ -62,9 +136,9 @@ const styles = StyleSheet.create({
   },
   statusHeader: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.xs + 2,
     paddingBottom: spacing.sm,
-    gap: spacing.xs,
+    gap: 6,
     backgroundColor: colors.white,
     borderBottomWidth: 1,
     borderBottomColor: colors.line
@@ -76,12 +150,15 @@ const styles = StyleSheet.create({
     gap: spacing.sm
   },
   syncButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     backgroundColor: colors.mist,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5
   },
   syncButtonText: {
     fontSize: 11,
@@ -94,6 +171,27 @@ const styles = StyleSheet.create({
   tabBar: {
     backgroundColor: colors.white,
     borderTopColor: colors.line,
-    borderTopWidth: 1
+    borderTopWidth: 1,
+    height: 64,
+    paddingTop: 6,
+    paddingBottom: 6
+  },
+  tabBarItem: {
+    gap: 2
+  },
+  tabBarLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 0.2
+  },
+  tabIconPill: {
+    width: 44,
+    height: 26,
+    borderRadius: radii.sm,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  tabIconPillActive: {
+    backgroundColor: colors.accentSoft
   }
 });

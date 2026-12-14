@@ -6,7 +6,7 @@ export interface LastSyncBadgeProps {
   lastSyncAt: string | null;
 }
 
-function formatSyncTimestamp(isoTimestamp: string): string {
+export function formatSyncTimestamp(isoTimestamp: string): string {
   const parsed = new Date(isoTimestamp);
   if (Number.isNaN(parsed.getTime())) {
     return isoTimestamp;
@@ -52,7 +52,8 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radii.pill,
     paddingHorizontal: spacing.md,
-    paddingVertical: 4
+    paddingVertical: 4,
+    flexShrink: 1
   },
   dot: {
     width: 6,
@@ -62,6 +63,7 @@ const styles = StyleSheet.create({
   text: {
     ...typography.caption,
     color: colors.graphite,
-    fontWeight: '600'
+    fontWeight: '600',
+    flexShrink: 1
   }
 });
