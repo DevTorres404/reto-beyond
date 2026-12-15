@@ -30,8 +30,10 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Local server ops notes, legacy templates, and release binaries
+# Local server ops notes, legacy templates, raw video clips, and release binaries
 SUBIR_CAMBIOS.md
 docs/entregables/formato.tex
 mockup/templates/flutter-parcel-app/
 releases/
+evidence/evidence/
+*.mp4

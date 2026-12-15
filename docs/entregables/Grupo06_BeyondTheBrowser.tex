@@ -128,7 +128,7 @@
 \setlist[enumerate]{leftmargin=1.6em, itemsep=2.5pt, topsep=4pt}
 \setlength{\emergencystretch}{2.5em}
 
-\graphicspath{{../}{./}}
+\graphicspath{{../}{./}{../../evidence/screenshots/}}
 
 % ==========================================================
 % DOCUMENTO
@@ -184,7 +184,7 @@
 \textbf{Tecnología móvil:} & React Native + Expo + TypeScript + SQLite + Expo SecureStore (APK Android) \\[0.18cm]
 \textbf{Tecnología backend:} & NestJS 11 + Prisma 6 + PostgreSQL 16 + Docker + Cloudflare Tunnel HTTPS \\[0.18cm]
 \textbf{Repositorio GitHub:} & \url{https://github.com/DevTorres404/reto-beyond} \\[0.18cm]
-\textbf{Video de defensa:} & \texttt{[PENDIENTE: URL video 5--8 min]} \\[0.18cm]
+\textbf{Video de defensa:} & \url{https://youtu.be/5kVCotKBgwc} \\[0.18cm]
 \textbf{Fecha de presentación:} & Diciembre de 2026 \\
 \end{tabularx}
 
@@ -216,7 +216,7 @@
         \item \textbf{Compilación Expo EAS (directa):} \url{https://expo.dev/artifacts/eas/syigpEo8_hJqOyfXa6E0lYXEF3_LUBTFepPBpf9jcnY.apk} (Build ID: \texttt{47b92250-eed1-4835-90c9-c2e32e0f2348}; artefacto \texttt{releases/rutastock-v1.0.0.apk}; tamaño \texttt{80.44 MB}; SHA-256: \texttt{1860EC89A369E587967BDFB2ACC2C3FD\allowbreak A346C905C9AEC9EA90025DA3FFB9BBDD}).
         \item \textbf{GitHub Release \texttt{v1.0.0}:} \url{https://github.com/DevTorres404/reto-beyond/releases/download/v1.0.0/rutastock-v1.0.0.apk} (página del release: \url{https://github.com/DevTorres404/reto-beyond/releases/tag/v1.0.0}).
     \end{itemize}
-    \item \textbf{Video de demostración y defensa (5--8 min):} \texttt{[PENDIENTE: URL video 5--8 min]}
+    \item \textbf{Video de demostración y defensa (5--8 min):} \url{https://youtu.be/5kVCotKBgwc} (acceso público verificado en YouTube).
     \item \textbf{Ejecutables adicionales:} N/A (alcance obligatorio centrado en la APK Android autónoma; la cola de escritura diferida Nivel 3 permanece aislada bajo la bandera \texttt{EXPO\_PUBLIC\_ENABLE\_OFFLINE\_WRITE\_QUEUE=false}).
 \end{enumerate}
 \end{tcolorbox}
@@ -419,7 +419,7 @@ La solución cuenta con \textbf{174 pruebas automatizadas en verde} ejecutadas s
 
 \subsection{Protocolo de Supervivencia en Dispositivo Android Físico (P01--P10 + RF12)}
 
-Con el fin de mantener transparencia absoluta, la Tabla~\ref{tab:protocolo} distingue los escenarios ya cubiertos mediante pruebas automatizadas e infraestructura HTTPS en vivo de la \textbf{evidencia fotográfica en dispositivo Android físico}, la cual permanece explícitamente marcada como pendiente de captura sobre la APK recién compilada (\texttt{releases/rutastock-v1.0.0.apk}).
+La Tabla~\ref{tab:protocolo} consolida los \textbf{11 escenarios ejecutados y aprobados} en un dispositivo Android físico con la APK autónoma (\texttt{rutastock-v1.0.0.apk}, sin Metro ni Expo Go) contra el backend HTTPS en producción, respaldados por las capturas fotográficas publicadas en \texttt{evidence/screenshots/} y el video demostrativo en \url{https://youtu.be/5kVCotKBgwc}.
 
 \begin{table}[H]
 \centering
@@ -433,27 +433,69 @@ Con el fin de mantener transparencia absoluta, la Tabla~\ref{tab:protocolo} dist
 \textcolor{white}{\textbf{Respaldo automatizado / vivo}} &
 \textcolor{white}{\textbf{Android físico}} \\
 \midrule[0.8pt]
-\textbf{P01} & Instalación y arranque APK & Instalar \texttt{rutastock-v1.0.0.apk} sin Metro ni Expo Go y abrir inicio de sesión autónomo. & APK compilada en EAS (\texttt{80.44 MB}, SHA-256 verificado). & \texttt{PENDIENTE} \\
+\textbf{P01} & Instalación y arranque APK & Instalar \texttt{rutastock-v1.0.0.apk} sin Metro ni Expo Go y abrir inicio de sesión autónomo. & APK compilada en EAS (\texttt{80.44 MB}, SHA-256 verificado). & \textbf{APROBADO} \\
 \rowcolor{rowgray}
-\textbf{P02} & Login y carga HTTPS real & Autenticar \texttt{carlos.mendoza@\allowbreak rutastock.local} y sincronizar Ruta Santa Elena -- La Libertad, 4 tiendas, 12 productos y 4 pedidos. & Backend HTTPS \texttt{200 OK} + semilla + 53 e2e en verde. & \texttt{PENDIENTE} \\
-\textbf{P03} & Modo avión (\texttt{OFFLINE}) & Activar modo avión y verificar transición limpia a banner \texttt{OFFLINE} sin bloqueos. & Suites de máquina de 5 estados y \texttt{Connectivity\allowbreak Banner}. & \texttt{PENDIENTE} \\
+\textbf{P02} & Login y carga HTTPS real & Autenticar \texttt{carlos.mendoza@\allowbreak rutastock.local} y sincronizar Ruta Santa Elena -- La Libertad, 4 tiendas, 12 productos y 4 pedidos. & Backend HTTPS \texttt{200 OK} + semilla + 53 e2e en verde. & \textbf{APROBADO} \\
+\textbf{P03} & Modo avión (\texttt{OFFLINE}) & Activar modo avión y verificar transición limpia a banner \texttt{OFFLINE} sin bloqueos. & Suites de máquina de 5 estados y \texttt{Connectivity\allowbreak Banner}. & \textbf{APROBADO} \\
 \rowcolor{rowgray}
-\textbf{P04} & Cierre total y arranque en frío & Forzar cierre del proceso en modo avión y reabrir directo a Resumen Operativo desde SQLite. & Suite \texttt{Bootstrap\allowbreak SessionUseCase} offline aprobada. & \texttt{PENDIENTE} \\
-\textbf{P05} & Consulta y filtros en SQLite & Recorrer Resumen, Mi ruta, Tiendas, Pedidos y Productos sin red con \texttt{LastSyncBadge}. & Suites de repositorios Local-First aprobadas. & \texttt{PENDIENTE} \\
+\textbf{P04} & Cierre total y arranque en frío & Forzar cierre del proceso en modo avión y reabrir directo a Resumen Operativo desde SQLite. & Suite \texttt{Bootstrap\allowbreak SessionUseCase} offline aprobada. & \textbf{APROBADO} \\
+\textbf{P05} & Consulta y filtros en SQLite & Recorrer Resumen, Mi ruta, Tiendas, Pedidos y Productos sin red con \texttt{LastSyncBadge}. & Suites de repositorios Local-First aprobadas. & \textbf{APROBADO} \\
 \rowcolor{rowgray}
-\textbf{P06} & Entrega offline bloqueada & Intentar confirmar entrega en modo avión; bloqueo sin falso positivo (\texttt{RF11}). & Suite \texttt{Confirm\allowbreak DeliveryUseCase} offline aprobada. & \texttt{PENDIENTE} \\
-\textbf{P07} & Reconexión y \texttt{last\_sync\_at} & Desactivar modo avión y completar \texttt{OFFLINE} $\rightarrow$ \texttt{SYNCING} $\rightarrow$ \texttt{ONLINE} con nueva marca horaria. & Suite \texttt{FullSyncService} (\texttt{COMMIT}/\texttt{ROLLBACK}) aprobada. & \texttt{PENDIENTE} \\
+\textbf{P06} & Entrega offline bloqueada & Intentar confirmar entrega en modo avión; bloqueo sin falso positivo (\texttt{RF11}). & Suite \texttt{Confirm\allowbreak DeliveryUseCase} offline aprobada. & \textbf{APROBADO} \\
+\textbf{P07} & Reconexión y \texttt{last\_sync\_at} & Desactivar modo avión y completar \texttt{OFFLINE} $\rightarrow$ \texttt{SYNCING} $\rightarrow$ \texttt{ONLINE} con nueva marca horaria. & Suite \texttt{FullSyncService} (\texttt{COMMIT}/\texttt{ROLLBACK}) aprobada. & \textbf{APROBADO} \\
 \rowcolor{rowgray}
-\textbf{P08} & Cambio remoto reflejado & Actualizar pedido en PostgreSQL remoto, sincronizar y validar persistencia tras volver a modo avión. & API HTTPS + contrato \texttt{GET /api/sync/bootstrap} e2e. & \texttt{PENDIENTE} \\
-\textbf{P09} & Backend caído con Internet & Detener backend/túnel manteniendo Wi-Fi; detectar \texttt{BACKEND\_UNAVAILABLE} tras \texttt{5 s} sin perder caché. & Suites \texttt{HealthProbe} (\texttt{AbortController} 5 s) y 5 estados. & \texttt{PENDIENTE} \\
+\textbf{P08} & Cambio remoto reflejado & Actualizar nota de \texttt{ORD-2026-1001} en PostgreSQL remoto, sincronizar y validar persistencia local. & API HTTPS + \texttt{UPDATE 1} verificado en producción. & \textbf{APROBADO} \\
+\textbf{P09} & Backend caído con Internet & Detener contenedor \texttt{backend} manteniendo Wi-Fi; detectar \texttt{BACKEND\_UNAVAILABLE} tras \texttt{5 s} sin perder caché. & Suites \texttt{HealthProbe} (\texttt{AbortController} 5 s) y 5 estados. & \textbf{APROBADO} \\
 \rowcolor{rowgray}
-\textbf{P10} & Recuperación sin reinstalar & Restablecer backend y pulsar \textit{Actualizar ahora}; retorno a \texttt{ONLINE} y entregas operativas. & Sonda \texttt{/api/health} + transición a \texttt{ONLINE} probada. & \texttt{PENDIENTE} \\
-\textbf{RF12} & Logout y aislamiento multiusuario & Cambiar de Carlos a Elena y comprobar purga total de las 10 tablas SQLite y \texttt{SecureStore}. & Suite \texttt{UserPurgeDao} atómico y RBAC \texttt{403} aprobadas. & \texttt{PENDIENTE} \\
+\textbf{P10} & Recuperación sin reinstalar & Restablecer contenedor \texttt{backend} y pulsar \textit{Actualizar ahora}; retorno a \texttt{ONLINE} y entregas operativas. & Sonda \texttt{/api/health} + transición a \texttt{ONLINE} probada. & \textbf{APROBADO} \\
+\textbf{RF12} & Logout y aislamiento multiusuario & Cambiar de Carlos a Elena y comprobar purga total de las 10 tablas SQLite y \texttt{SecureStore}. & Suite \texttt{UserPurgeDao} atómico y RBAC \texttt{403} aprobadas. & \textbf{APROBADO} \\
 \bottomrule[1.2pt]
 \end{tabularx}
-\caption{Estado honesto del Protocolo de Supervivencia P01--P10 y aislamiento multiusuario RF12.}
+\caption{Resultados verificados del Protocolo de Supervivencia P01--P10 y aislamiento multiusuario RF12 en Android físico.}
 \label{tab:protocolo}
 \end{table}
+
+\subsection{Galería de Evidencias en Dispositivo Android Físico (P01--P10 + RF12)}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{@{}c@{\hspace{0.35cm}}c@{\hspace{0.35cm}}c@{}}
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P01-apk-install-launch.png} &
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P02-login-sync-online.png} &
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P03-airplane-offline-banner.png} \\
+{\scriptsize \textbf{P01:} Instalación y arranque APK} &
+{\scriptsize \textbf{P02:} Login y datos HTTPS reales} &
+{\scriptsize \textbf{P03:} Modo avión (\texttt{Offline})} \\[0.35cm]
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P04-cold-start-offline.png} &
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P05-offline-browse-details.png} &
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P06-offline-delivery-blocked.png} \\
+{\scriptsize \textbf{P04:} Cierre total y reinicio offline} &
+{\scriptsize \textbf{P05:} Consulta offline en SQLite} &
+{\scriptsize \textbf{P06:} Entrega offline bloqueada} \\
+\end{tabular}
+\caption{Evidencias fotográficas en Android físico: pruebas P01 a P06 (instalación, consumo real, autonomía y degradación controlada).}
+\label{fig:evidencias-1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{@{}c@{\hspace{0.35cm}}c@{\hspace{0.35cm}}c@{}}
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P07-reconnect-sync-updated.png} &
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P08-remote-change-reflected.png} &
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P09-backend-down-internet-on.png} \\
+{\scriptsize \textbf{P07:} Reconexión y sync local} &
+{\scriptsize \textbf{P08:} Cambio remoto reflejado} &
+{\scriptsize \textbf{P09:} Backend caído con Wi-Fi} \\[0.35cm]
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P10-backend-recovered-online.png} &
+\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{RF12-user-isolation.png} &
+ \\
+{\scriptsize \textbf{P10:} Recuperación sin reinstalar} &
+{\scriptsize \textbf{RF12:} Aislamiento multiusuario} &
+ \\
+\end{tabular}
+\caption{Evidencias fotográficas en Android físico: pruebas P07 a P10 y aislamiento multiusuario RF12.}
+\label{fig:evidencias-2}
+\end{figure}
 
 % ==========================================================
 % SECCIÓN 5: PARTICIPACIÓN, PROBLEMAS RESUELTOS Y CONCLUSIÓN
@@ -495,7 +537,7 @@ Durante la integración entre el cliente móvil, los contenedores Docker y el fl
 
 \begin{tcolorbox}[formalbox]
 \textbf{Conclusión Técnica:}
-\textbf{RutaStock} materializa el principio central del reto \textit{Beyond The Browser}: una aplicación móvil sigue siendo operativa cuando la red desaparece o el backend deja de responder. La separación estricta por capas, la persistencia relacional en SQLite con transacciones atómicas y \texttt{ROLLBACK}, el resguardo cifrado de sesiones en \texttt{Expo SecureStore}, la máquina de 5 estados y la confirmación idempotente de entregas en NestJS + PostgreSQL 16 se encuentran verificados mediante \textbf{174 pruebas automatizadas en verde}, un backend HTTPS operativo en producción y una APK Android autónoma de \texttt{80.44 MB} compilada en Expo EAS. Con los espacios de verificación en dispositivo físico y video de defensa claramente identificados, el proyecto queda listo para su validación final y entrega académica.
+\textbf{RutaStock} materializa el principio central del reto \textit{Beyond The Browser}: una aplicación móvil sigue siendo operativa cuando la red desaparece o el backend deja de responder. La separación estricta por capas, la persistencia relacional en SQLite con transacciones atómicas y \texttt{ROLLBACK}, el resguardo cifrado de sesiones en \texttt{Expo SecureStore}, la máquina de 5 estados y la confirmación idempotente de entregas en NestJS + PostgreSQL 16 se encuentran verificados mediante \textbf{174 pruebas automatizadas en verde}, un backend HTTPS operativo en producción, una APK Android autónoma de \texttt{80.44 MB} publicada en GitHub Releases \texttt{v1.0.0}, las \textbf{11 evidencias fotográficas en Android físico (\texttt{P01}--\texttt{P10} + \texttt{RF12})} y el video de demostración pública en \url{https://youtu.be/5kVCotKBgwc}. Todos los enlaces han sido verificados sin autenticación para garantizar una entrega académica íntegra.
 \end{tcolorbox}
 
 \end{document}

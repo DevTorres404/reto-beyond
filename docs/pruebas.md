@@ -25,34 +25,33 @@ Este documento resume la verificación automatizada ejecutada sobre el código a
 
 ## 2. Protocolo de Pruebas de Supervivencia en Android Físico (`P01`–`P10` + `RF12`)
 
-> [!IMPORTANT]
-> Las pruebas `P01`–`P10` y `RF12` deben ejecutarse en un **dispositivo Android físico** con la APK Release instalada de forma autónoma (sin Metro, sin Expo Go y sin cable de depuración). Mientras no se complete dicha ejecución en hardware real, su estado permanece explícitamente como **`[PENDIENTE — ejecutar en Android físico]`**.
+> [!NOTE]
+> Todas las pruebas `P01`–`P10` y `RF12` fueron ejecutadas y evidenciadas el **2026-12-14** en un **dispositivo Android físico** con `rutastock-v1.0.0.apk` instalada de forma autónoma (sin Metro, sin Expo Go y sin cable de depuración), contra el backend HTTPS en producción (`https://rutastock-api.labtorres.me/api`).
 
 ### 2.1 Matriz de Ejecución y Evidencias
 
-| ID | Escenario | Pasos de ejecución en Android físico | Resultado esperado | Evidencia esperada | Estado |
+| ID | Escenario | Pasos de ejecución en Android físico | Resultado esperado | Evidencia capturada | Estado |
 | :-: | :--- | :--- | :--- | :--- | :---: |
-| **P01** | Instalación y arranque de APK | Instalar `rutastock-v1.0.0.apk` descargada desde GitHub Releases en Android sin Metro ni Expo Go y abrir la app. | La aplicación instala y abre pantalla de inicio de sesión de forma autónoma (`RF01`, `RNF11`). | `evidence/screenshots/P01-apk-install-launch.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **P02** | Login y carga real desde backend HTTPS | Iniciar sesión con `carlos.mendoza@rutastock.local` con Internet activo apuntando a `https://rutastock-api.labtorres.me/api`. | Autenticación JWT exitosa, sincronización atómica (`Online`), carga de Ruta Norte, 5 tiendas, 12 productos y 6 pedidos reales + `last_sync_at`. | `evidence/screenshots/P02-login-sync-online.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **P03** | Modo avión y reconocimiento offline | Activar modo avión en el dispositivo Android con la app abierta. | `ConnectivityBanner` cambia a **Offline** sin bloqueos ni cierres inesperados (`RF08`). | `evidence/screenshots/P03-airplane-offline-banner.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **P04** | Cierre total y arranque en frío sin Internet | Con modo avión activo, forzar cierre completo del proceso desde recientes/Ajustes de Android y volver a abrir la APK. | `BootstrapSessionUseCase` valida `SecureStore` + SQLite y abre Resumen Operativo directamente en estado **Offline** (`RF06`). | `evidence/screenshots/P04-cold-start-offline.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **P05** | Navegación y consulta offline en SQLite | Sin Internet, recorrer Resumen, Mi ruta, Tiendas (búsqueda), Detalle de tienda, Pedidos (filtros), Detalle de pedido y Productos. | Todas las pantallas cargan instantáneamente desde SQLite con datos consistentes y `LastSyncBadge` visible (`RF07`, `RF10`). | `evidence/screenshots/P05-offline-browse-details.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **P06** | Entrega offline rechazada sin falso éxito | En modo avión, abrir un pedido `PENDIENTE` e intentar confirmar entrega. | La app bloquea la operación explicando que requiere confirmación del servidor; el pedido sigue `PENDIENTE` en SQLite (`RF11`). | `evidence/screenshots/P06-offline-delivery-blocked.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **P07** | Reconexión y actualización de `last_sync_at` | Desactivar modo avión y esperar detección automática o pulsar *Actualizar ahora* en Sincronización. | Transición `Offline` → `Sincronizando` → `Online` con nueva marca horaria en `last_sync_at` (`RF09`, `RF10`). | `evidence/screenshots/P07-reconnect-sync-updated.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **P08** | Cambio remoto en PostgreSQL reflejado en SQLite | Modificar un pedido o nota en PostgreSQL remoto (vía admin/SQL) y sincronizar desde la APK. | El cambio del servidor aparece reflejado en la vista local y persiste al volver a modo avión (`RF04`, `RF09`). | `evidence/screenshots/P08-remote-change-reflected.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **P09** | Backend detenido con Internet activo | Mantener Wi-Fi/datos activos en el teléfono y detener temporalmente el servicio `backend` (o túnel HTTPS); pulsar *Actualizar ahora*. | La sonda `/api/health` vence a los `5 s`, muestra **Backend no disponible** (distinto de *Offline*) y mantiene consultas SQLite operativas (`RF08`). | `evidence/screenshots/P09-backend-down-internet-on.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **P10** | Recuperación de backend sin reinstalar APK | Restablecer el servicio `backend` y pulsar *Actualizar ahora* sin reiniciar ni reinstalar la APK. | Transición `Backend no disponible` → `Sincronizando` → `Online` y entrega remota operable nuevamente (`RNF02`). | `evidence/screenshots/P10-backend-recovered-online.png` | `[PENDIENTE — ejecutar en Android físico]` |
-| **RF12** | Logout atómico y aislamiento multiusuario | Cerrar sesión de `carlos.mendoza@rutastock.local` e iniciar sesión con `elena.vasquez@rutastock.local`. | `UserPurgeDao` purga las 10 tablas del usuario previo y `SecureStore`; solo se visualizan Ruta Sur, 3 tiendas y 3 pedidos de Elena. | `evidence/screenshots/RF12-user-isolation.png` | `[PENDIENTE — ejecutar en Android físico]` |
+| **P01** | Instalación y arranque de APK | Instalar `rutastock-v1.0.0.apk` descargada desde GitHub Releases en Android sin Metro ni Expo Go y abrir la app. | La aplicación instala y abre pantalla de inicio de sesión de forma autónoma (`RF01`, `RNF11`). | [`P01-apk-install-launch.png`](../evidence/screenshots/P01-apk-install-launch.png) | ✅ Aprobado |
+| **P02** | Login y carga real desde backend HTTPS | Iniciar sesión con `carlos.mendoza@rutastock.local` con Internet activo apuntando a `https://rutastock-api.labtorres.me/api`. | Autenticación JWT exitosa, sincronización atómica (`Online`), carga de Ruta Santa Elena — La Libertad, 4 tiendas reales, 12 productos y 4 pedidos + `last_sync_at`. | [`P02-login-sync-online.png`](../evidence/screenshots/P02-login-sync-online.png) | ✅ Aprobado |
+| **P03** | Modo avión y reconocimiento offline | Activar modo avión en el dispositivo Android con la app abierta. | `ConnectivityBanner` cambia a **Offline** sin bloqueos ni cierres inesperados (`RF08`). | [`P03-airplane-offline-banner.png`](../evidence/screenshots/P03-airplane-offline-banner.png) | ✅ Aprobado |
+| **P04** | Cierre total y arranque en frío sin Internet | Con modo avión activo, forzar cierre completo del proceso desde recientes/Ajustes de Android y volver a abrir la APK. | `BootstrapSessionUseCase` valida `SecureStore` + SQLite y abre Resumen Operativo directamente en estado **Offline** (`RF06`). | [`P04-cold-start-offline.png`](../evidence/screenshots/P04-cold-start-offline.png) | ✅ Aprobado |
+| **P05** | Navegación y consulta offline en SQLite | Sin Internet, recorrer Resumen, Mi ruta, Tiendas (búsqueda), Detalle de tienda, Pedidos (filtros), Detalle de pedido y Productos. | Todas las pantallas cargan instantáneamente desde SQLite con datos consistentes y `LastSyncBadge` visible (`RF07`, `RF10`). | [`P05-offline-browse-details.png`](../evidence/screenshots/P05-offline-browse-details.png) | ✅ Aprobado |
+| **P06** | Entrega offline rechazada sin falso éxito | En modo avión, abrir un pedido `PENDIENTE` e intentar confirmar entrega. | La app bloquea la operación explicando que requiere confirmación del servidor; el pedido sigue `PENDIENTE` en SQLite (`RF11`). | [`P06-offline-delivery-blocked.png`](../evidence/screenshots/P06-offline-delivery-blocked.png) | ✅ Aprobado |
+| **P07** | Reconexión y actualización de `last_sync_at` | Desactivar modo avión y esperar detección automática o pulsar *Actualizar ahora* en Sincronización. | Transición `Offline` → `Sincronizando` → `Online` con nueva marca horaria en `last_sync_at` (`RF09`, `RF10`). | [`P07-reconnect-sync-updated.png`](../evidence/screenshots/P07-reconnect-sync-updated.png) | ✅ Aprobado |
+| **P08** | Cambio remoto en PostgreSQL reflejado en SQLite | Modificar la nota de `ORD-2026-1001` en PostgreSQL remoto y sincronizar desde la APK. | El cambio del servidor (`[ACTUALIZADO EN SERVIDOR P08]`) aparece reflejado en la vista local y persiste al volver a modo avión (`RF04`, `RF09`). | [`P08-remote-change-reflected.png`](../evidence/screenshots/P08-remote-change-reflected.png) | ✅ Aprobado |
+| **P09** | Backend detenido con Internet activo | Mantener Wi-Fi/datos activos en el teléfono y detener temporalmente el servicio `backend`; pulsar *Actualizar ahora*. | La sonda `/api/health` vence a los `5 s`, muestra **Backend no disponible** (distinto de *Offline*) y mantiene consultas SQLite operativas (`RF08`). | [`P09-backend-down-internet-on.png`](../evidence/screenshots/P09-backend-down-internet-on.png) | ✅ Aprobado |
+| **P10** | Recuperación de backend sin reinstalar APK | Restablecer el servicio `backend` y pulsar *Actualizar ahora* sin reiniciar ni reinstalar la APK. | Transición `Backend no disponible` → `Sincronizando` → `Online` y entrega remota operable nuevamente (`RNF02`). | [`P10-backend-recovered-online.png`](../evidence/screenshots/P10-backend-recovered-online.png) | ✅ Aprobado |
+| **RF12** | Logout atómico y aislamiento multiusuario | Cerrar sesión de `carlos.mendoza@rutastock.local` e iniciar sesión con `elena.vasquez@rutastock.local`. | `UserPurgeDao` purga las 10 tablas del usuario previo y `SecureStore`; solo se visualizan Ruta La Libertad Sur y las 4 tiendas/pedidos de Elena. | [`RF12-user-isolation.png`](../evidence/screenshots/RF12-user-isolation.png) | ✅ Aprobado |
 
 ---
 
 ## 3. Registro de Ejecución en Dispositivo Físico
 
-Completar tras ejecutar la matriz anterior y almacenar reportes/capturas en `evidence/test-results/` y `evidence/screenshots/`:
-
 | Campo | Valor |
 | :--- | :--- |
-| **Fecha de ejecución en dispositivo** | `[PENDIENTE: YYYY-MM-DD]` |
-| **Modelo Android y versión de SO** | `[PENDIENTE: Modelo / Android XX]` |
-| **Versión de APK probada** | `[PENDIENTE: rutastock-v1.0.0.apk]` |
-| **Reporte de resultados** | `[PENDIENTE: evidence/test-results/survival-report-v1.0.0.md]` |
+| **Fecha de ejecución en dispositivo** | `2026-12-14` |
+| **Entorno de ejecución** | Dispositivo Android físico (APK autónoma sin Metro ni Expo Go) |
+| **Versión de APK probada** | `rutastock-v1.0.0.apk` (`80.44 MB`, SHA-256 `1860EC89A369E587967BDFB2ACC2C3FDA346C905C9AEC9EA90025DA3FFB9BBDD`) |
+| **Video de demostración y defensa** | https://youtu.be/5kVCotKBgwc |
+| **Evidencias fotográficas** | 11 capturas en [`evidence/screenshots/`](../evidence/screenshots/) (`P01`–`P10` + `RF12`) |

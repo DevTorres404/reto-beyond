@@ -200,8 +200,8 @@ Detalle de flujos y arranque en frío offline (`P04`) en [`docs/estrategia-offli
 
 ### Protocolo en dispositivo Android físico (`P01`–`P10` + `RF12`)
 
-- Estado actual: **`[PENDIENTE — ejecutar en Android físico]`** (las capturas y resultados se registrarán en `evidence/screenshots/` y `evidence/test-results/`).
-- Matriz completa de pasos, criterios esperados y tabla de evidencias en [`docs/pruebas.md`](./docs/pruebas.md).
+- Estado actual: **✅ COMPLETADO Y EVIDENCIADO EN ANDROID FÍSICO (`11 / 11` escenarios aprobados)** — capturas publicadas en [`evidence/screenshots/`](./evidence/screenshots/).
+- Matriz completa de pasos, resultados y galería de evidencias en [`docs/pruebas.md`](./docs/pruebas.md).
 
 ---
 
@@ -224,4 +224,4 @@ Detalle de flujos y arranque en frío offline (`P04`) en [`docs/estrategia-offli
 
 ## 14. Video de Defensa Técnica
 
-- **Video de defensa técnica (5–8 minutos, acceso público)**: `[PENDIENTE: URL video 5-8 min]`
+- **Video de defensa técnica (acceso público en YouTube)**: [https://youtu.be/5kVCotKBgwc](https://youtu.be/5kVCotKBgwc) *(RETO BEYOND THE BROWSER — demostración en vivo de APK instalada, consumo HTTPS real, SQLite en modo avión, cierre total y reapertura offline, degradación controlada, recuperación de conectividad y caída/recuperación del backend)*.
