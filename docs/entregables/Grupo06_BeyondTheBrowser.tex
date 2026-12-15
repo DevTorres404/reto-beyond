@@ -459,42 +459,48 @@ La Tabla~\ref{tab:protocolo} consolida los \textbf{11 escenarios ejecutados y ap
 
 \begin{figure}[H]
 \centering
-\begin{tabular}{@{}c@{\hspace{0.35cm}}c@{\hspace{0.35cm}}c@{}}
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P01-apk-install-launch.png} &
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P02-login-sync-online.png} &
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P03-airplane-offline-banner.png} \\
-{\scriptsize \textbf{P01:} Instalación y arranque APK} &
-{\scriptsize \textbf{P02:} Login y datos HTTPS reales} &
-{\scriptsize \textbf{P03:} Modo avión (\texttt{Offline})} \\[0.35cm]
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P04-cold-start-offline.png} &
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P05-offline-browse-details.png} &
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P06-offline-delivery-blocked.png} \\
-{\scriptsize \textbf{P04:} Cierre total y reinicio offline} &
-{\scriptsize \textbf{P05:} Consulta offline en SQLite} &
-{\scriptsize \textbf{P06:} Entrega offline bloqueada} \\
+\begin{tabular}{@{}c@{\hspace{0.5cm}}c@{}}
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P01-apk-install-launch.png} &
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P02-login-sync-online.png} \\
+{\footnotesize \textbf{P01:} Instalación y arranque autónomo de la APK} &
+{\footnotesize \textbf{P02:} Inicio de sesión y datos HTTPS reales} \\[0.45cm]
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P03-airplane-offline-banner.png} &
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P04-cold-start-offline.png} \\
+{\footnotesize \textbf{P03:} Activación de modo avión (\texttt{Offline})} &
+{\footnotesize \textbf{P04:} Cierre total y reinicio en frío sin red} \\
 \end{tabular}
-\caption{Evidencias fotográficas en Android físico: pruebas P01 a P06 (instalación, consumo real, autonomía y degradación controlada).}
+\caption{Evidencias fotográficas en Android físico: pruebas P01 a P04 (instalación APK, consumo real y arranque offline).}
 \label{fig:evidencias-1}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\begin{tabular}{@{}c@{\hspace{0.35cm}}c@{\hspace{0.35cm}}c@{}}
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P07-reconnect-sync-updated.png} &
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P08-remote-change-reflected.png} &
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P09-backend-down-internet-on.png} \\
-{\scriptsize \textbf{P07:} Reconexión y sync local} &
-{\scriptsize \textbf{P08:} Cambio remoto reflejado} &
-{\scriptsize \textbf{P09:} Backend caído con Wi-Fi} \\[0.35cm]
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{P10-backend-recovered-online.png} &
-\includegraphics[width=0.29\textwidth,height=6.2cm,keepaspectratio]{RF12-user-isolation.png} &
- \\
-{\scriptsize \textbf{P10:} Recuperación sin reinstalar} &
-{\scriptsize \textbf{RF12:} Aislamiento multiusuario} &
- \\
+\begin{tabular}{@{}c@{\hspace{0.5cm}}c@{}}
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P05-offline-browse-details.png} &
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P06-offline-delivery-blocked.png} \\
+{\footnotesize \textbf{P05:} Consulta y navegación offline en SQLite} &
+{\footnotesize \textbf{P06:} Entrega offline bloqueada (\texttt{RF11})} \\[0.45cm]
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P07-reconnect-sync-updated.png} &
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P08-remote-change-reflected.png} \\
+{\footnotesize \textbf{P07:} Reconexión y actualización de \texttt{last\_sync\_at}} &
+{\footnotesize \textbf{P08:} Cambio remoto en PostgreSQL reflejado} \\
 \end{tabular}
-\caption{Evidencias fotográficas en Android físico: pruebas P07 a P10 y aislamiento multiusuario RF12.}
+\caption{Evidencias fotográficas en Android físico: pruebas P05 a P08 (lectura offline, degradación controlada y sincronización).}
 \label{fig:evidencias-2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{@{}c@{\hspace{0.5cm}}c@{}}
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P09-backend-down-internet-on.png} &
+\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{P10-backend-recovered-online.png} \\
+{\footnotesize \textbf{P09:} Backend caído con Wi-Fi activo} &
+{\footnotesize \textbf{P10:} Recuperación del backend sin reinstalar} \\[0.45cm]
+\multicolumn{2}{c}{\includegraphics[width=0.44\textwidth,height=9.4cm,keepaspectratio]{RF12-user-isolation.png}} \\
+\multicolumn{2}{c}{{\footnotesize \textbf{RF12:} Cierre de sesión seguro y aislamiento multiusuario (Elena Vásquez)}} \\
+\end{tabular}
+\caption{Evidencias fotográficas en Android físico: pruebas P09, P10 y aislamiento multiusuario RF12.}
+\label{fig:evidencias-3}
 \end{figure}
 
 % ==========================================================
