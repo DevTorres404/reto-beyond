@@ -1,0 +1,352 @@
+% ==========================================================
+% UNIVERSIDAD ESTATAL PENÍNSULA DE SANTA ELENA
+% FACULTAD DE SISTEMAS Y TELECOMUNICACIONES
+% CARRERA DE INGENIERÍA DE SOFTWARE
+% ASIGNATURA: SISTEMAS DISTRIBUIDOS Y CLOUD COMPUTING
+% ==========================================================
+% Informe Técnico: Ingeniería bajo Restricciones Reales
+% Temática 02: Aplicaciones Local-First y Offline-First
+% Compilación: tectonic docs/entregables/Grupo06_RestriccionesReales_OfflineFirst.tex
+% ==========================================================
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[top=2.2cm,bottom=2.2cm,left=2.2cm,right=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{babel,positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+
+% ==========================================================
+% PALETA FORMAL EN BLANCO Y NEGRO PURO (MONOCROMÁTICA)
+% ==========================================================
+\definecolor{formalblack}{HTML}{000000}
+\definecolor{pureblack}{HTML}{000000}
+\definecolor{headerdark}{HTML}{111111}
+\definecolor{rowgray}{HTML}{F2F2F2}
+\definecolor{lightbg}{HTML}{F7F7F7}
+\definecolor{slateborder}{HTML}{262626}
+\definecolor{softfill}{HTML}{EFEFEF}
+\definecolor{mutedtext}{HTML}{404040}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=pureblack,
+    urlcolor=pureblack,
+    citecolor=pureblack,
+    pdfauthor={Damian Torres, Jean Cedeno, Melanie Tomala - UPSE},
+    pdftitle={Ingenieria bajo Restricciones Reales: Aplicaciones Local-First y Offline-First (RutaStock)}
+}
+
+\titleformat{\section}
+{\color{formalblack}\Large\bfseries}
+{\thesection.}
+{0.45em}
+{}
+[{\vspace{1pt}\color{formalblack}\titlerule[1.0pt]}]
+\titlespacing*{\section}{0pt}{12pt}{8pt}
+
+\titleformat{\subsection}
+{\color{headerdark}\large\bfseries}
+{\thesubsection}
+{0.45em}
+{}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14.5pt}
+\fancyhf{}
+\lhead{\small\textbf{\textcolor{formalblack}{UPSE}} \textcolor{gray}{$\,\vert\,$} \textcolor{formalblack}{Sistemas Distribuidos y Cloud Computing}}
+\rhead{\small\textcolor{formalblack}{Grupo 6} \textcolor{gray}{$\,\vert\,$} \textbf{\textcolor{formalblack}{Ingeniería bajo Restricciones Reales}}}
+\cfoot{\small\textcolor{formalblack}{Página \thepage\ de \pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\tcbset{
+    formalbox/.style={
+        enhanced,
+        colback=lightbg,
+        colframe=formalblack,
+        boxrule=0.6pt,
+        leftrule=3.5pt,
+        arc=1mm,
+        left=10pt,
+        right=10pt,
+        top=8pt,
+        bottom=8pt,
+        boxsep=0pt
+    }
+}
+
+\renewcommand{\arraystretch}{1.30}
+\setlength{\tabcolsep}{6pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\captionsetup{
+    font={small,rm},
+    labelfont={bf,color=formalblack},
+    textfont={color=formalblack},
+    skip=6pt
+}
+
+\setlist[itemize]{leftmargin=1.4em, itemsep=2.5pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2.5pt, topsep=4pt}
+\setlength{\emergencystretch}{2.5em}
+
+\graphicspath{{../}{./}{../../evidence/screenshots/}}
+
+\begin{document}
+
+% ==========================================================
+% PÁGINA 1: PORTADA INSTITUCIONAL FORMAL
+% ==========================================================
+\begin{titlepage}
+\pagenumbering{Alph}
+\thispagestyle{empty}
+\centering
+\vspace*{0.5cm}
+
+\IfFileExists{upse.png}{%
+    \includegraphics[width=3.6cm]{upse.png}\\[0.45cm]%
+}{%
+    {\Large \textbf{UPSE}}\\[0.45cm]%
+}
+
+{\large \textbf{\textcolor{formalblack}{UNIVERSIDAD ESTATAL PENÍNSULA DE SANTA ELENA}}}\\[0.18cm]
+{\normalsize \textbf{Facultad de Sistemas y Telecomunicaciones}}\\[0.06cm]
+{\normalsize \textbf{Carrera de Ingeniería de Software}}
+
+\vspace{0.65cm}
+\noindent\rule{\textwidth}{1.0pt}
+\vspace{0.22cm}
+
+{\normalsize \textbf{SISTEMAS DISTRIBUIDOS Y CLOUD COMPUTING (APLICACIONES DISTRIBUIDAS)}}
+
+\vspace{0.22cm}
+\noindent\rule{\textwidth}{1.0pt}
+\vspace{0.65cm}
+
+{\Large \textbf{Ingeniería bajo Restricciones Reales}\par}
+\vspace{0.35cm}
+{\large \textit{Temática 02: Aplicaciones Local-First y Offline-First --- Evaluación de Alternativas, Experimentación Adversa y Reconsideración de Decisiones sobre RutaStock}}
+
+\vfill
+
+\begin{tabularx}{\textwidth}{@{}L{4.8cm}Y@{}}
+\textbf{Integrantes:} & \textbf{Damian Torres} (\texttt{DevTorres404}) \\
+                      & \textbf{Jean Pierre Cedeño} (\texttt{jean920cedeno}) \\
+                      & \textbf{Melanie Tomalá} (\texttt{MelanieTomala}) \\[0.22cm]
+\textbf{Asignatura:} & Sistemas Distribuidos y Cloud Computing (Aplicaciones Distribuidas) \\[0.18cm]
+\textbf{Docente:} & \textbf{Ing. Anthony Pachay} \\[0.18cm]
+\textbf{Grupo:} & \textbf{Grupo 6} \\[0.18cm]
+\textbf{Temática seleccionada:} & \textbf{02 | Aplicaciones Local-First y Offline-First} \\[0.18cm]
+\textbf{Caso experimental:} & \textbf{RutaStock} (Distribución minorista en Santa Elena y La Libertad, Ecuador) \\[0.18cm]
+\textbf{Repositorio de evidencias:} & \url{https://github.com/DevTorres404/reto-beyond} \\[0.18cm]
+\textbf{Video demostrativo:} & \texttt{[PENDIENTE: URL video 5--8 min actividad restricciones reales]} \\[0.18cm]
+\textbf{Fecha:} & Diciembre de 2026 \\
+\end{tabularx}
+
+\vspace{0.5cm}
+
+\end{titlepage}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==========================================================
+% SECCIÓN 1: FASE 1 — COMPRENDER EL PROBLEMA Y RESTRICCIONES
+% ==========================================================
+\section{Fase 1: Comprensión del Problema, Escenario y Restricciones}
+
+\subsection{Escenario Empresarial Realista}
+
+Una distribuidora minorista de abarrotes y bebidas que opera en los cantones \textbf{Santa Elena} y \textbf{La Libertad} (provincia de Santa Elena, Ecuador) coordina recorridos diarios de repartidores hacia tiendas de barrio y despensas (como \textit{Despensa Su Economía}, \textit{Mantekilla Markett}, \textit{Despensa T\&D}, \textit{Despensa 3 Hermanos}, \textit{Minimarket Salinas} y \textit{Tienda Lolita}).
+
+Los repartidores utilizan teléfonos Android de gama media/baja —en ocasiones compartidos entre turnos— para consultar su ruta diaria, verificar cantidades de productos, ubicar tiendas y registrar entregas. En campo, la señal celular cae con frecuencia en ciudadelas periféricas, el plan de datos es limitado y el servidor central puede sufrir reinicios o cortes eléctricos temporales. Cuando el sistema depende de conectividad continua, los repartidores quedan bloqueados frente a la tienda o terminan anotando entregas en papel, provocando descuadres de inventario y falsos positivos.
+
+\subsection{Restricciones Económicas, Tecnológicas y Operativas}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.0cm}Y@{}}
+\toprule[1.2pt]
+\rowcolor{headerdark}
+\textcolor{white}{\textbf{Dimensión}} &
+\textcolor{white}{\textbf{Restricciones reales que condicionan la arquitectura}} \\
+\midrule[0.8pt]
+\textbf{Económicas} & Presupuesto mínimo de infraestructura: evitar suscripciones mensuales costosas por usuario activo o por lecturas/escrituras en BaaS comerciales, así como cargos por APIs de mapas (\textit{Google Maps SDK} de pago). \\
+\rowcolor{rowgray}
+\textbf{Tecnológicas} & Dispositivos Android heterogéneos sin acceso garantizado a Google Play Store para despliegues internos; red móvil intermitente; servidor propio modesto (\texttt{server-torres} con Docker) detrás de NAT sin IP pública fija. \\
+\textbf{Operativas} & Las consultas de ruta, tiendas, catálogo y pedidos deben responder al instante sin red y sobrevivir al cierre total de la app. Ninguna entrega puede reportarse como confirmada sin respaldo real del servidor. \\
+\rowcolor{rowgray}
+\textbf{Seguridad y turnos} & Dos o más repartidores pueden turnarse el mismo terminal Android; cerrar sesión debe purgar localmente los datos privados y credenciales para impedir fugas entre usuarios (\texttt{RF12}). \\
+\bottomrule[1.2pt]
+\end{tabularx}
+\caption{Restricciones reales del escenario empresarial de distribución minorista en Santa Elena.}
+\label{tab:restricciones}
+\end{table}
+
+\subsection{Preguntas Previas y Supuestos Declarados}
+
+Antes de elegir una tecnología se formularon cinco preguntas de ingeniería: (1) \textit{¿Qué operaciones deben sobrevivir 100 \% sin Internet y cuáles exigen autoridad del servidor?} (2) \textit{¿Cómo distinguimos falta de señal del teléfono frente a caída del backend con Wi-Fi activo?} (3) \textit{¿Cómo evitamos corromper la base local si la red se corta a mitad de una sincronización?} (4) \textit{¿Qué ocurre si dos dispositivos intentan cerrar el mismo pedido offline?} y (5) \textit{¿Cuánto cuesta sostener la arquitectura tras el primer año?}
+
+\textbf{Supuestos declarados:} (a) cada repartidor realiza una primera autenticación y descarga con conectividad antes de salir a ruta; (b) la versión base opera para una única distribuidora con 2--15 repartidores; (c) el backend central actúa como fuente de verdad definitiva sobre el estado final de pedidos y entregas.
+
+% ==========================================================
+% SECCIÓN 2: FASE 2 — EVALUACIÓN DE ALTERNATIVAS
+% ==========================================================
+\section{Fase 2: Evaluación de Alternativas y Decisión Inicial}
+
+Se analizaron tres alternativas arquitectónicas viables para responder al escenario descrito:
+
+\begin{itemize}
+    \item \textbf{Alternativa A --- Aplicación Web / WebView Online-Only:} SPA móvil o WebView conectado a una API REST en PaaS gratuito (Render/Railway).
+    \item \textbf{Alternativa B --- BaaS Offline-First Gestionado (Firebase Firestore / PowerSync):} Cliente móvil acoplado al SDK offline propietario de un proveedor cloud con sincronización automática y facturación por uso.
+    \item \textbf{Alternativa C --- Arquitectura Local-First Propia (RutaStock):} APK Android autónoma en React Native + Expo + \textbf{SQLite (\texttt{WAL})} + \textbf{Expo SecureStore} con patrón Repositorio por capas, conectada a un backend autoalojado en Docker (\textbf{NestJS + Prisma + PostgreSQL 16}) expuesto mediante \textbf{Cloudflare Tunnel HTTPS}.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{2.3cm}Y Y Y@{}}
+\toprule[1.2pt]
+\rowcolor{headerdark}
+\textcolor{white}{\textbf{Criterio}} &
+\textcolor{white}{\textbf{Alt. A: Web / WebView Online}} &
+\textcolor{white}{\textbf{Alt. B: BaaS Offline (Firestore)}} &
+\textcolor{white}{\textbf{Alt. C: Local-First Propia (Elegida)}} \\
+\midrule[0.8pt]
+\textbf{Costos} & Bajo inicial, pero requiere plan pago en PaaS para evitar \textit{cold starts} y caídas. & Gratuito en piloto; escala por lecturas/escrituras y exige tarjeta para cuotas reales. & \textbf{Costo cloud \$0/mes} reutilizando servidor local + Cloudflare Tunnel gratuito + SQLite local. \\
+\rowcolor{rowgray}
+\textbf{Infraestructura} & Navegador/WebView + servidor cloud permanente. & 100 \% delegada al proveedor cloud; requiere SDK nativo pesado. & APK independiente + 2 contenedores Docker (\texttt{backend}, \texttt{postgres}) en loopback. \\
+\textbf{Seguridad} & Dependiente de cookies/storage web; difícil aislamiento multiusuario offline. & Reglas declarativas en nube; caché local difícil de auditar/purgar por usuario. & JWT cifrado en \texttt{Expo SecureStore}, RBAC en NestJS y purga transaccional SQLite por \texttt{owner\_user\_id}. \\
+\rowcolor{rowgray}
+\textbf{Disponibilidad offline} & \textbf{Nula}: pantalla en blanco o error de red en zonas sin señal. & Alta en lectura/escritura, pero con resolución \textit{last-write-wins} riesgosa en entregas. & \textbf{Total en lectura} tras cierre en frío (\texttt{P04}/\texttt{P05}) y degradación controlada sin falsos positivos (\texttt{P06}). \\
+\textbf{Mantenimiento} & Muy bajo inicialmente; cero complejidad de sincronización. & Medio; sujeto a cambios de SDK, precios y límites de consultas NoSQL. & Medio-alto inicial (migraciones SQLite y sync explícita), pero 100 \% bajo control del equipo. \\
+\rowcolor{rowgray}
+\textbf{Dependencia de terceros} & Alta (host cloud + red permanente). & \textbf{Muy alta} (\textit{vendor lock-in} en modelo de datos, auth y motor sync). & \textbf{Baja}: PostgreSQL, SQLite y REST estándar portables a cualquier VPS o PC local. \\
+\textbf{Crecimiento} & Fácil en web, inviable para operación en campo sin red. & Escala rápido, pero con costo impredecible si aumenta el volumen diario. & Escala verticalmente en servidor propio o migra sin cambios de código a cualquier nube Docker. \\
+\bottomrule[1.2pt]
+\end{tabularx}
+\caption{Matriz comparativa de las tres alternativas evaluadas bajo restricciones reales.}
+\label{tab:alternativas}
+\end{table}
+
+\begin{tcolorbox}[formalbox]
+\textbf{Decisión Inicial Justificada (Alternativa C):} Se descartó la Alternativa A por incumplir la disponibilidad sin red y la Alternativa B por su alto \textit{vendor lock-in}, costo variable y riesgo de sobrescritura silenciosa (\textit{last-write-wins}) en entregas comerciales. Se seleccionó la \textbf{Alternativa C} priorizando \textbf{Niveles 1 y 2 obligatorios} (interfaz + lectura Local-First en SQLite con transacciones \texttt{ROLLBACK}) y confirmación de entregas bajo autoridad del servidor (\texttt{POST /api/deliveries} idempotente), dejando la cola de escritura diferida (Nivel 3) aislada experimentalmente para comprobar sus límites reales.
+\end{tcolorbox}
+
+% ==========================================================
+% SECCIÓN 3: FASE 3 — EXPERIMENTACIÓN Y EVIDENCIAS
+% ==========================================================
+\section{Fase 3: Experimentación Controlada y Limitaciones Identificadas}
+
+Para validar empíricamente la Alternativa C y exponer sus límites bajo condiciones adversas, se ejecutaron \textbf{tres experimentos reproducibles} sobre el prototipo funcional \textbf{RutaStock} (\texttt{rutastock-v1.0.0.apk}, \texttt{80.44 MB}, backend en \url{https://rutastock-api.labtorres.me} y suite automatizada de \textbf{174 pruebas}).
+
+\subsection{Diseño y Resultados de los Experimentos}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{1.1cm}L{3.1cm}Y Y@{}}
+\toprule[1.2pt]
+\rowcolor{headerdark}
+\textcolor{white}{\textbf{Exp.}} &
+\textcolor{white}{\textbf{Escenario y procedimiento}} &
+\textcolor{white}{\textbf{Resultado observado y evidencia}} &
+\textcolor{white}{\textbf{Limitación real identificada}} \\
+\midrule[0.8pt]
+\textbf{E1} & \textbf{Autonomía offline y reinicio en frío (\texttt{P03}--\texttt{P06}):} Sincronizar datos reales de Santa Elena, activar modo avión, forzar cierre del proceso en Android, reabrir sin red, navegar 9 pantallas e intentar confirmar entrega. & Arranque directo desde \texttt{SecureStore} + SQLite; listados y detalles responden al instante; entrega bloqueada sin falso positivo (\texttt{P03}--\texttt{P06}). & Sin conexión inicial previa (\textit{primer login}), el repartidor no puede ingresar ni descargar su ruta. Además, abrir ubicaciones en Google Maps requiere red o mapas descargados previamente. \\
+\rowcolor{rowgray}
+\textbf{E2} & \textbf{Situación adversa 1 --- Caída del servidor con Wi-Fi activo (\texttt{P09}, \texttt{P10}) + fallo a mitad de sync:} Detener \texttt{rutastock-\allowbreak backend} en Docker manteniendo Wi-Fi activo; inyectar respuesta HTTP \texttt{503}/payload corrupto durante \texttt{FullSyncService}. & Sonda \texttt{GET /api/health} vence a los \texttt{5 s} y muestra \texttt{Backend no disponible} (distinto de \texttt{Offline}); \texttt{ROLLBACK} SQLite preserva intactos los datos y \texttt{last\_sync\_at}; al reiniciar Docker se recupera sin reinstalar la APK. & En un servidor autoalojado único (\textit{single point of failure}), si cae el contenedor o el suministro eléctrico de la oficina, ningún repartidor puede confirmar entregas hasta el restablecimiento. \\
+\textbf{E3} & \textbf{Situación adversa 2 --- Conflicto concurrente en Nivel 3 (\texttt{409 Conflict}):} Activar cola diferida \texttt{pending\_operations}, registrar entrega offline y simular en paralelo que el pedido ya fue finalizado o llegó con distinto payload para igual \texttt{idempotencyKey} (\texttt{pending-\allowbreak operations.\allowbreak spec.ts} + \texttt{deliveries.\allowbreak e2e-spec.ts}). & \textbf{18/18} pruebas móviles + \textbf{53/53} e2e aprobadas: el servidor rechaza con \texttt{409 ORDER\_\allowbreak ALREADY\_\allowbreak FINALIZED} / \texttt{IDEMPOTENCY\_\allowbreak KEY\_\allowbreak MISMATCH}; la app marca la operación como \texttt{CONFLICTO} visible sin sobrescribir silenciosamente. & La escritura offline introduce estados ambiguos (\texttt{PENDIENTE}, \texttt{CONFLICTO}) que exigen intervención humana para resolverse; si el repartidor no entiende el conflicto, puede duplicar llamadas o abandonar la cola. \\
+\bottomrule[1.2pt]
+\end{tabularx}
+\caption{Resumen de los tres experimentos ejecutados (incluyendo dos situaciones adversas) y limitaciones descubiertas.}
+\label{tab:experimentos}
+\end{table}
+
+\subsection{Evidencia Fotográfica en Dispositivo Android Físico}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{@{}C{0.46\textwidth}@{\hspace{0.3cm}}C{0.46\textwidth}@{}}
+\includegraphics[width=0.44\textwidth,height=8.8cm,keepaspectratio]{P04-cold-start-offline.png} &
+\includegraphics[width=0.44\textwidth,height=8.8cm,keepaspectratio]{P06-offline-delivery-blocked.png} \\
+{\footnotesize \textbf{E1 (\texttt{P04}):} Reinicio en frío en modo avión desde SQLite} &
+{\footnotesize \textbf{E1 (\texttt{P06}):} Entrega bloqueada sin falso positivo (\texttt{RF11})} \\[0.40cm]
+\includegraphics[width=0.44\textwidth,height=8.8cm,keepaspectratio]{P09-backend-down-internet-on.png} &
+\includegraphics[width=0.44\textwidth,height=8.8cm,keepaspectratio]{P10-backend-recovered-online.png} \\
+{\footnotesize \textbf{E2 (\texttt{P09}):} Backend detenido con Wi-Fi activo (\texttt{5 s})} &
+{\footnotesize \textbf{E2 (\texttt{P10}):} Recuperación automática sin reinstalar APK} \\
+\end{tabular}
+\caption{Evidencias experimentales en Android físico correspondientes a los experimentos E1 y E2.}
+\label{fig:evidencias-exp}
+\end{figure}
+
+% ==========================================================
+% SECCIÓN 4: FASE 4 — RECONSIDERACIÓN DE DECISIONES
+% ==========================================================
+\section{Fase 4: Análisis y Reconsideración de Decisiones}
+
+Los resultados experimentales confirmaron que la \textbf{Alternativa C} sigue siendo la opción más adecuada para una distribuidora minorista con presupuesto restringido, pero obligaron a \textbf{ajustar tres decisiones concretas} respecto al planteamiento inicial:
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.8cm}Y@{}}
+\toprule[1.2pt]
+\rowcolor{headerdark}
+\textcolor{white}{\textbf{Categoría}} &
+\textcolor{white}{\textbf{Decisiones concretas y justificación basada en evidencia}} \\
+\midrule[0.8pt]
+\textbf{Decisiones que MANTENEMOS} &
+\begin{itemize}
+    \item \textbf{SQLite (\texttt{WAL}) + transacciones atómicas con \texttt{ROLLBACK}:} demostró cero corrupción de caché ante cortes de red y respuestas parciales en E1 y E2.
+    \item \textbf{Separación explícita de red vs. backend (\texttt{GET /api/health} con timeout \texttt{5 s}):} evitó diagnosticar erróneamente caídas del servidor como falta de Internet en E2.
+    \item \textbf{Autoalojamiento Docker + Cloudflare Tunnel HTTPS + purga \texttt{RF12}:} mantuvo costo cloud en \$0 y garantizó aislamiento entre repartidores en el mismo celular.
+\end{itemize} \\
+\rowcolor{rowgray}
+\textbf{Decisiones que MODIFICAMOS} &
+\begin{itemize}
+    \item \textbf{De mapa embebido a enlaces directos a Google Maps:} inicialmente se evaluó integrar un mapa nativo/vectorial dentro de la app; tras contrastar peso de APK, dependencia de API keys/tiles en modo avión y mantenimiento, se reemplazó por enlaces directos (\url{https://www.google.com/maps/search/?api=1&query=...}) conservando las direcciones reales de Santa Elena 100 \% legibles offline en SQLite.
+    \item \textbf{Escritura offline Nivel 3 desactivada por defecto (\texttt{false}):} tras comprobar en E3 la complejidad operativa de los conflictos \texttt{409} para usuarios no técnicos, decidimos mantener la degradación controlada en línea como comportamiento por defecto y habilitar la cola diferida solo bajo bandera explícita (\texttt{EXPO\_PUBLIC\_ENABLE\_OFFLINE\_WRITE\_QUEUE}).
+    \item \textbf{Empaquetado monorrepo con \texttt{.easignore} en raíz y normalización de \texttt{/api}:} los fallos reales al compilar en EAS Build y conectar contra producción nos llevaron a desacoplar el lockfile de Windows en builds Linux y blindar el cliente HTTP con pruebas de regresión.
+\end{itemize} \\
+\textbf{Qué requiere más investigación} &
+\begin{itemize}
+    \item Flujo de resolución asistida de conflictos \texttt{409} desde un panel de supervisión cuando se active Nivel 3 en rutas rurales prolongadas.
+    \item Eliminaciones lógicas (\textit{tombstones}) en \texttt{GET /api/sync/changes} para sincronización incremental completa.
+    \item Mecanismo de respaldo automatizado de PostgreSQL y actualizaciones de la APK fuera de Play Store (canal interno versionado).
+\end{itemize} \\
+\bottomrule[1.2pt]
+\end{tabularx}
+\caption{Reconsideración final de decisiones tras la fase experimental.}
+\label{tab:reconsideracion}
+\end{table}
+
+\begin{tcolorbox}[formalbox]
+\textbf{Conclusión de Ingeniería:} La experimentación demostró que adoptar una arquitectura más compleja (como escritura offline activa por defecto o mapas nativos con caché de tiles) no siempre produce un mejor sistema bajo restricciones reales. Mantener una base \textbf{Local-First} sólida para lectura, exigir confirmación idempotente del servidor para entregas críticas y delegar la cartografía a enlaces externos simples maximiza la confiabilidad operativa con costo cloud mínimo.
+\end{tcolorbox}
+
+\end{document}
